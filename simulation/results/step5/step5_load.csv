@@ -1,0 +1,2 @@
+map_step_deg,directions,frequencies,band_top_kHz,multiply_adds_per_s,arm_peak_per_s,arm_usable_per_s,fpga_per_s,fpga_share_needed,verdict,time_per_map_s,delay_s,meets_S1
+1.98835412925823,989,1801,20,9213605007.54301,2668000000,889333333.333333,21331968000,0.431915377312727,the FPGA must help,0.0431915377312727,0.076524871064606,1

@@ -1,0 +1,6 @@
+setting,value,rule
+chirp edges,"cosine, 0 % of the chirp","least share meeting A6, A7 and the side-peak goal (step6_taper)"
+direct sound cut,"samples before 3.70 ms unused","the direct sound has ended at the farthest microphone at the slowest speed of sound (Step 2)"
+device grid,"1.30 deg, 0.69 cm over 0.8-4 m","a quarter of the narrowest angle and range width"
+device method check,"0.00055 of the peak (limit 0.0228 = 0.1 dB)","largest difference from the exact echo map: every single-panel profile and one angle map of every design"
+speed of sound in the processing,"343 m/s","fixed; the true speed follows the room (step6_sound_speed)"

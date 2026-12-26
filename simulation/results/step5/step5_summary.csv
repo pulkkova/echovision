@@ -1,0 +1,181 @@
+design,requirement,worst,pass
+grid_sep_o1,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-9.05658327129874,1
+grid_sep_o1,"V2 unwanted peak from the worst outside direction",-9.11373423346775,1
+grid_sep_o1,"P6 direction error, input SNR 0, 10 and 20 dB",0.384851753554875,1
+grid_sep_o1,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",1.02677362710069,1
+grid_sep_o1,"P7 two sources: largest peak error",1.16805586574164,1
+grid_sep_o1,"P7 two sources: smallest dip",0.486204599110466,0
+grid_sep_o1,"P8 level difference error",1.83480875736855,0
+grid_sep_o1,"P9 contrast at 0 dB input SNR",17.6909846391852,1
+grid_sep_o1,"P10 noise-only variation (worst of the noise records)",0.640227874004569,1
+grid_sep_o1,"Spreads, Step 2 size: unwanted peak",-9.11628987719197,1
+grid_sep_o1,"Spreads, Step 2 size: direction error",0.224666323162841,1
+grid_sep_o1,"Spreads, Step 2 size: two-source peak error",0.142940649141867,1
+grid_sep_o1,"Spreads, Step 2 size: two-source dip",4.15276439822019,1
+grid_sep_o1,"Spreads, Step 2 size: level difference error",0.790330596587665,1
+grid_sep_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",1,1
+grid_rc_o1,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-13.5224070033241,1
+grid_rc_o1,"V2 unwanted peak from the worst outside direction",-13.5878543182645,1
+grid_rc_o1,"P6 direction error, input SNR 0, 10 and 20 dB",0.43083510053746,1
+grid_rc_o1,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",1.17321057821474,1
+grid_rc_o1,"P7 two sources: largest peak error",0.702014892559358,1
+grid_rc_o1,"P7 two sources: smallest dip",0.901888121753292,1
+grid_rc_o1,"P8 level difference error",0.9408760238402,1
+grid_rc_o1,"P9 contrast at 0 dB input SNR",17.4658786778278,1
+grid_rc_o1,"P10 noise-only variation (worst of the noise records)",0.691752218994623,1
+grid_rc_o1,"Spreads, Step 2 size: unwanted peak",-13.5608973868394,1
+grid_rc_o1,"Spreads, Step 2 size: direction error",0.267920904396843,1
+grid_rc_o1,"Spreads, Step 2 size: two-source peak error",0.140206135536752,1
+grid_rc_o1,"Spreads, Step 2 size: two-source dip",4.10032414839906,1
+grid_rc_o1,"Spreads, Step 2 size: level difference error",0.608502975509048,1
+grid_rc_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",4,1
+rings_o1,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-16.0191106354755,1
+rings_o1,"V2 unwanted peak from the worst outside direction",-16.3550178463597,1
+rings_o1,"P6 direction error, input SNR 0, 10 and 20 dB",0.471629621203817,1
+rings_o1,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",1.228669369548,1
+rings_o1,"P7 two sources: largest peak error",0.679027290180153,1
+rings_o1,"P7 two sources: smallest dip",0.972073752811914,1
+rings_o1,"P8 level difference error",0.851984078610934,1
+rings_o1,"P9 contrast at 0 dB input SNR",17.3333084227254,1
+rings_o1,"P10 noise-only variation (worst of the noise records)",0.721888581439739,1
+rings_o1,"Spreads, Step 2 size: unwanted peak",-15.7991620732927,1
+rings_o1,"Spreads, Step 2 size: direction error",0.326740740398559,1
+rings_o1,"Spreads, Step 2 size: two-source peak error",0.152022192135698,1
+rings_o1,"Spreads, Step 2 size: two-source dip",4.86010965542311,1
+rings_o1,"Spreads, Step 2 size: level difference error",0.399567608089879,1
+rings_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiral1_o1,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-13.5062212427519,1
+spiral1_o1,"V2 unwanted peak from the worst outside direction",-13.5324359514816,1
+spiral1_o1,"P6 direction error, input SNR 0, 10 and 20 dB",0.773500717550595,1
+spiral1_o1,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",0.976497336195297,1
+spiral1_o1,"P7 two sources: largest peak error",1.12974637596184,1
+spiral1_o1,"P7 two sources: smallest dip",0.862259316269477,1
+spiral1_o1,"P8 level difference error",1.1677761289129,0
+spiral1_o1,"P9 contrast at 0 dB input SNR",17.7623809949899,1
+spiral1_o1,"P10 noise-only variation (worst of the noise records)",0.646743935529368,1
+spiral1_o1,"Spreads, Step 2 size: unwanted peak",-11.7653806125763,1
+spiral1_o1,"Spreads, Step 2 size: direction error",0.571325384174516,1
+spiral1_o1,"Spreads, Step 2 size: two-source peak error",0.606491942773052,1
+spiral1_o1,"Spreads, Step 2 size: two-source dip",4.50532709120017,1
+spiral1_o1,"Spreads, Step 2 size: level difference error",0.581241633578848,1
+spiral1_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",4,1
+spiralN_o1,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-13.5432320157545,1
+spiralN_o1,"V2 unwanted peak from the worst outside direction",-13.6527107504323,1
+spiralN_o1,"P6 direction error, input SNR 0, 10 and 20 dB",0.330505912557663,1
+spiralN_o1,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",1.01803676318894,1
+spiralN_o1,"P7 two sources: largest peak error",0.86981874067046,1
+spiralN_o1,"P7 two sources: smallest dip",0.948281389024926,1
+spiralN_o1,"P8 level difference error",1.04666446122806,0
+spiralN_o1,"P9 contrast at 0 dB input SNR",17.7657036611491,1
+spiralN_o1,"P10 noise-only variation (worst of the noise records)",0.787535300384519,1
+spiralN_o1,"Spreads, Step 2 size: unwanted peak",-13.2322448034542,1
+spiralN_o1,"Spreads, Step 2 size: direction error",0.206799356223105,1
+spiralN_o1,"Spreads, Step 2 size: two-source peak error",0.184522455658602,1
+spiralN_o1,"Spreads, Step 2 size: two-source dip",4.150506716334,1
+spiralN_o1,"Spreads, Step 2 size: level difference error",0.564507452152851,1
+spiralN_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",4,1
+sunflower_o1,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-15.2708766646625,1
+sunflower_o1,"V2 unwanted peak from the worst outside direction",-15.2462799201452,1
+sunflower_o1,"P6 direction error, input SNR 0, 10 and 20 dB",0.388425342243037,1
+sunflower_o1,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",0.943452246673018,1
+sunflower_o1,"P7 two sources: largest peak error",0.719563986372578,1
+sunflower_o1,"P7 two sources: smallest dip",0.876649777178402,1
+sunflower_o1,"P8 level difference error",0.980799636816024,1
+sunflower_o1,"P9 contrast at 0 dB input SNR",17.7399017687882,1
+sunflower_o1,"P10 noise-only variation (worst of the noise records)",0.65039831166122,1
+sunflower_o1,"Spreads, Step 2 size: unwanted peak",-15.3568644881336,1
+sunflower_o1,"Spreads, Step 2 size: direction error",0.216051840330314,1
+sunflower_o1,"Spreads, Step 2 size: two-source peak error",0.157814056740499,1
+sunflower_o1,"Spreads, Step 2 size: two-source dip",4.70217307478472,1
+sunflower_o1,"Spreads, Step 2 size: level difference error",0.256737439015057,1
+sunflower_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+grid_sep_o2,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-10.5665905163783,1
+grid_sep_o2,"V2 unwanted peak from the worst outside direction",-10.5748166045486,1
+grid_sep_o2,"P6 direction error, input SNR 0, 10 and 20 dB",0.349796911622447,1
+grid_sep_o2,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",0.935188208139226,1
+grid_sep_o2,"P7 two sources: largest peak error",2.76009685116452,1
+grid_sep_o2,"P7 two sources: smallest dip",0.114643319486661,0
+grid_sep_o2,"P8 level difference error",1.92072207151521,0
+grid_sep_o2,"P9 contrast at 0 dB input SNR",17.8779769066217,1
+grid_sep_o2,"P10 noise-only variation (worst of the noise records)",0.705783055602211,1
+grid_sep_o2,"Spreads, Step 2 size: unwanted peak",-10.9122214658516,1
+grid_sep_o2,"Spreads, Step 2 size: direction error",0.255718599159694,1
+grid_sep_o2,"Spreads, Step 2 size: two-source peak error",0.40114858603834,1
+grid_sep_o2,"Spreads, Step 2 size: two-source dip",2.29929833089354,1
+grid_sep_o2,"Spreads, Step 2 size: level difference error",1.18953940703807,0
+grid_sep_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",0,0
+grid_rc_o2,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-15.4699140771349,1
+grid_rc_o2,"V2 unwanted peak from the worst outside direction",-14.1138258811272,1
+grid_rc_o2,"P6 direction error, input SNR 0, 10 and 20 dB",0.360891275000429,1
+grid_rc_o2,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",0.968687435216899,1
+grid_rc_o2,"P7 two sources: largest peak error",1.74302891755454,1
+grid_rc_o2,"P7 two sources: smallest dip",0.249219931448519,0
+grid_rc_o2,"P8 level difference error",1.42113938627998,0
+grid_rc_o2,"P9 contrast at 0 dB input SNR",17.8433137756033,1
+grid_rc_o2,"P10 noise-only variation (worst of the noise records)",0.775385650180876,1
+grid_rc_o2,"Spreads, Step 2 size: unwanted peak",-15.5824286122039,1
+grid_rc_o2,"Spreads, Step 2 size: direction error",0.263337163102401,1
+grid_rc_o2,"Spreads, Step 2 size: two-source peak error",0.218365821682014,1
+grid_rc_o2,"Spreads, Step 2 size: two-source dip",3.11610944149856,1
+grid_rc_o2,"Spreads, Step 2 size: level difference error",0.741095085517386,1
+grid_rc_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",4,1
+rings_o2,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-17.4131948978034,1
+rings_o2,"V2 unwanted peak from the worst outside direction",-17.266976115057,1
+rings_o2,"P6 direction error, input SNR 0, 10 and 20 dB",0.444333303299715,1
+rings_o2,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",1.20772878681409,1
+rings_o2,"P7 two sources: largest peak error",1.67915416706727,1
+rings_o2,"P7 two sources: smallest dip",0.280167956343893,0
+rings_o2,"P8 level difference error",1.18391941978748,0
+rings_o2,"P9 contrast at 0 dB input SNR",17.6697003463839,1
+rings_o2,"P10 noise-only variation (worst of the noise records)",0.840702617065681,1
+rings_o2,"Spreads, Step 2 size: unwanted peak",-17.1784893103888,1
+rings_o2,"Spreads, Step 2 size: direction error",0.354414031341831,1
+rings_o2,"Spreads, Step 2 size: two-source peak error",0.210703557661845,1
+rings_o2,"Spreads, Step 2 size: two-source dip",3.05460901706764,1
+rings_o2,"Spreads, Step 2 size: level difference error",0.391406211406277,1
+rings_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiral1_o2,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-15.7244801824887,1
+spiral1_o2,"V2 unwanted peak from the worst outside direction",-16.1198307057994,1
+spiral1_o2,"P6 direction error, input SNR 0, 10 and 20 dB",0.808862172304943,1
+spiral1_o2,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",1.0463295193821,1
+spiral1_o2,"P7 two sources: largest peak error",2.00720346329402,1
+spiral1_o2,"P7 two sources: smallest dip",0.231688569681364,0
+spiral1_o2,"P8 level difference error",1.28052698719705,0
+spiral1_o2,"P9 contrast at 0 dB input SNR",17.805380364002,1
+spiral1_o2,"P10 noise-only variation (worst of the noise records)",0.769987079672745,1
+spiral1_o2,"Spreads, Step 2 size: unwanted peak",-15.8024266068986,1
+spiral1_o2,"Spreads, Step 2 size: direction error",0.642674861465138,1
+spiral1_o2,"Spreads, Step 2 size: two-source peak error",0.680674756636873,1
+spiral1_o2,"Spreads, Step 2 size: two-source dip",3.14584999549433,1
+spiral1_o2,"Spreads, Step 2 size: level difference error",0.398306630777318,1
+spiral1_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiralN_o2,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-17.2268737503535,1
+spiralN_o2,"V2 unwanted peak from the worst outside direction",-17.1911969171077,1
+spiralN_o2,"P6 direction error, input SNR 0, 10 and 20 dB",0.363095486558094,1
+spiralN_o2,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",0.965260351155505,1
+spiralN_o2,"P7 two sources: largest peak error",2.22331469909417,1
+spiralN_o2,"P7 two sources: smallest dip",0.2111426004615,0
+spiralN_o2,"P8 level difference error",1.42779001511194,0
+spiralN_o2,"P9 contrast at 0 dB input SNR",17.8954193584498,1
+spiralN_o2,"P10 noise-only variation (worst of the noise records)",0.691487006989522,1
+spiralN_o2,"Spreads, Step 2 size: unwanted peak",-16.911523162193,1
+spiralN_o2,"Spreads, Step 2 size: direction error",0.235116164431678,1
+spiralN_o2,"Spreads, Step 2 size: two-source peak error",0.207914413270601,1
+spiralN_o2,"Spreads, Step 2 size: two-source dip",3.20394603293239,1
+spiralN_o2,"Spreads, Step 2 size: level difference error",0.381680024280215,1
+spiralN_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+sunflower_o2,"Unwanted peak in the full-band map, standard positions (P5 per frequency: met in Step 4)",-15.8462590912049,1
+sunflower_o2,"V2 unwanted peak from the worst outside direction",-15.8750684272193,1
+sunflower_o2,"P6 direction error, input SNR 0, 10 and 20 dB",0.393714285884926,1
+sunflower_o2,"P6 direction error, true speed of sound, 18-25 C and 20-80 % humidity",0.941664491404736,1
+sunflower_o2,"P7 two sources: largest peak error",1.61273728386614,1
+sunflower_o2,"P7 two sources: smallest dip",0.310623153509323,0
+sunflower_o2,"P8 level difference error",1.21732427218652,0
+sunflower_o2,"P9 contrast at 0 dB input SNR",17.8504091429198,1
+sunflower_o2,"P10 noise-only variation (worst of the noise records)",0.776182065882939,1
+sunflower_o2,"Spreads, Step 2 size: unwanted peak",-15.9386804630925,1
+sunflower_o2,"Spreads, Step 2 size: direction error",0.224767312011834,1
+sunflower_o2,"Spreads, Step 2 size: two-source peak error",0.278175658857745,1
+sunflower_o2,"Spreads, Step 2 size: two-source dip",3.12230017320495,1
+sunflower_o2,"Spreads, Step 2 size: level difference error",0.367053418592603,1
+sunflower_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1

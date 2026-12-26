@@ -1,0 +1,250 @@
+part,check,value,limit,unit,pass
+3B,"grid_sep: 600 Halton sets give 64 distinct positions with the declared symmetry",0,0,sets failing,1
+3B,"grid_sep: largest symmetry error",0,1e-09,m,1
+3B,"grid_rc: 600 Halton sets give 64 distinct positions with the declared symmetry",0,0,sets failing,1
+3B,"grid_rc: largest symmetry error",0,1e-09,m,1
+3B,"rings: 1000 Halton sets give 64 distinct positions with the declared symmetry",0,0,sets failing,1
+3B,"rings: largest symmetry error",5.00340509764404e-16,1e-09,m,1
+3B,"spiral1: 200 Halton sets give 64 distinct positions with the declared symmetry",0,0,sets failing,1
+3B,"spiral1: largest symmetry error",0,1e-09,m,1
+3B,"spiralN: 600 Halton sets give 64 distinct positions with the declared symmetry",0,0,sets failing,1
+3B,"spiralN: largest symmetry error",3.92523114670944e-17,1e-09,m,1
+3B,"sunflower: 200 Halton sets give 64 distinct positions with the declared symmetry",0,0,sets failing,1
+3B,"sunflower: largest symmetry error",0,1e-09,m,1
+3B,"grid_sep: pattern measure of the clear example passes",1,0.75,share,1
+3B,"grid_sep: pattern measure of the disordered counter-example fails",0.4375,0.75,share,1
+3B,"grid_rc: pattern measure of the clear example passes",1,0.75,share,1
+3B,"grid_rc: pattern measure of the disordered counter-example fails",0.5,0.75,share,1
+3B,"rings: pattern measure of the clear example passes",1,0.75,share,1
+3B,"rings: pattern measure of the disordered counter-example fails",0.125,0.75,share,1
+3B,"spiral1: pattern measure of the clear example passes",1,0.75,share,1
+3B,"spiral1: pattern measure of the disordered counter-example fails",0.28125,0.75,share,1
+3B,"spiralN: pattern measure of the clear example passes",1,0.75,share,1
+3B,"spiralN: pattern measure of the disordered counter-example fails",0.53125,0.75,share,1
+3B,"sunflower: pattern measure of the clear example passes",0.96875,0.75,share,1
+3B,"sunflower: pattern measure of the disordered counter-example fails",0.40625,0.75,share,1
+3C,"grid_sep: pair delay equals the hand calculation",2.71050543121376e-20,1e-15,s,1
+3C,"grid_sep: near-source delay equals the hand calculation",3.2367246496955e-19,1e-15,s,1
+3C,"grid_sep: beamformed response equals A(v)",2.77555756156289e-15,1e-09,relative,1
+3C,"grid_sep: beamformed band leaves out the tone outside it",7.32747196252604e-15,1e-09,relative,1
+3C,"grid_sep: maps made together equal maps made one at a time",1.33226762955019e-15,1e-12,relative,1
+3C,"grid_sep: B(k) equals A(v) on its grid",1.4432899320127e-15,1e-12,relative,1
+3C,"grid_sep: fast unwanted peak equals the full measure",0.00135095770554372,0.05,dB,1
+3C,"grid_rc: pair delay equals the hand calculation",3.13402190484091e-20,1e-15,s,1
+3C,"grid_rc: near-source delay equals the hand calculation",3.25260651745651e-19,1e-15,s,1
+3C,"grid_rc: beamformed response equals A(v)",2.77555756156289e-15,1e-09,relative,1
+3C,"grid_rc: beamformed band leaves out the tone outside it",7.43849426498855e-15,1e-09,relative,1
+3C,"grid_rc: maps made together equal maps made one at a time",1.22124532708767e-15,1e-12,relative,1
+3C,"grid_rc: B(k) equals A(v) on its grid",9.99200722162641e-16,1e-12,relative,1
+3C,"grid_rc: fast unwanted peak equals the full measure",0.00116490925795354,0.05,dB,1
+3C,"rings: pair delay equals the hand calculation",3.07049443379684e-21,1e-15,s,1
+3C,"rings: near-source delay equals the hand calculation",0,1e-15,s,1
+3C,"rings: beamformed response equals A(v)",1.66533453693773e-15,1e-09,relative,1
+3C,"rings: beamformed band leaves out the tone outside it",7.66053886991358e-15,1e-09,relative,1
+3C,"rings: maps made together equal maps made one at a time",9.99200722162641e-16,1e-12,relative,1
+3C,"rings: B(k) equals A(v) on its grid",9.99200722162641e-16,1e-12,relative,1
+3C,"rings: fast unwanted peak equals the full measure",0.00100522802626557,0.05,dB,1
+3C,"spiral1: pair delay equals the hand calculation",8.470329472543e-22,1e-15,s,1
+3C,"spiral1: near-source delay equals the hand calculation",3.25260651745651e-19,1e-15,s,1
+3C,"spiral1: beamformed response equals A(v)",1.77635683940025e-15,1e-09,relative,1
+3C,"spiral1: beamformed band leaves out the tone outside it",7.66053886991358e-15,1e-09,relative,1
+3C,"spiral1: maps made together equal maps made one at a time",1.11022302462516e-15,1e-12,relative,1
+3C,"spiral1: B(k) equals A(v) on its grid",1.33226762955019e-15,1e-12,relative,1
+3C,"spiral1: fast unwanted peak equals the full measure",0.00130030953290472,0.05,dB,1
+3C,"spiralN: pair delay equals the hand calculation",1.6940658945086e-21,1e-15,s,1
+3C,"spiralN: near-source delay equals the hand calculation",3.23566585851143e-19,1e-15,s,1
+3C,"spiralN: beamformed response equals A(v)",2.99760216648792e-15,1e-09,relative,1
+3C,"spiralN: beamformed band leaves out the tone outside it",7.66053886991358e-15,1e-09,relative,1
+3C,"spiralN: maps made together equal maps made one at a time",1.22124532708767e-15,1e-12,relative,1
+3C,"spiralN: B(k) equals A(v) on its grid",8.88178419700125e-16,1e-12,relative,1
+3C,"spiralN: fast unwanted peak equals the full measure",0.000754716216073703,0.05,dB,1
+3C,"sunflower: pair delay equals the hand calculation",0,1e-15,s,1
+3C,"sunflower: near-source delay equals the hand calculation",3.25260651745651e-19,1e-15,s,1
+3C,"sunflower: beamformed response equals A(v)",1.88737914186277e-15,1e-09,relative,1
+3C,"sunflower: beamformed band leaves out the tone outside it",7.54951656745106e-15,1e-09,relative,1
+3C,"sunflower: maps made together equal maps made one at a time",1.22124532708767e-15,1e-12,relative,1
+3C,"sunflower: B(k) equals A(v) on its grid",8.88178419700125e-16,1e-12,relative,1
+3C,"sunflower: fast unwanted peak equals the full measure",0.00071668055813312,0.05,dB,1
+3C,"chirp delayed 10.0123 ms: correlation exactly 1 at its delay",3.10862446895044e-15,1e-12,,1
+3C,"chirp delayed 10.0123 ms: correlation highest at its delay",0,1e-07,s,1
+3C,"correlation leaves out an 8 kHz tone outside the band",5.99520433297585e-15,1e-12,,1
+3C,"grid_sep: echo time equals the hand calculation",0,1e-15,s,1
+3C,"grid_sep: echo map exactly 1 at the reflector",4.44089209850063e-16,1e-12,,1
+3C,"grid_sep: angle map at the reflector distance peaks at its direction",0.00652145374967581,0.05,deg,1
+3C,"grid_sep: distance profile peaks at the reflector distance",0.199999999999978,0.5,mm,1
+3C,"grid_sep: echo maps made together equal maps made one at a time",8.88178419700125e-16,1e-12,,1
+3C,"grid_rc: echo time equals the hand calculation",1.73472347597681e-18,1e-15,s,1
+3C,"grid_rc: echo map exactly 1 at the reflector",8.88178419700125e-16,1e-12,,1
+3C,"grid_rc: angle map at the reflector distance peaks at its direction",0.00662569007382351,0.05,deg,1
+3C,"grid_rc: distance profile peaks at the reflector distance",0.199999999999978,0.5,mm,1
+3C,"grid_rc: echo maps made together equal maps made one at a time",6.66133814775094e-16,1e-12,,1
+3C,"rings: echo time equals the hand calculation",1.73472347597681e-18,1e-15,s,1
+3C,"rings: echo map exactly 1 at the reflector",1.33226762955019e-15,1e-12,,1
+3C,"rings: angle map at the reflector distance peaks at its direction",0.00665911547579393,0.05,deg,1
+3C,"rings: distance profile peaks at the reflector distance",0.199999999999978,0.5,mm,1
+3C,"rings: echo maps made together equal maps made one at a time",6.66133814775094e-16,1e-12,,1
+3C,"spiral1: echo time equals the hand calculation",1.73472347597681e-18,1e-15,s,1
+3C,"spiral1: echo map exactly 1 at the reflector",6.66133814775094e-16,1e-12,,1
+3C,"spiral1: angle map at the reflector distance peaks at its direction",0.0162471609892222,0.05,deg,1
+3C,"spiral1: distance profile peaks at the reflector distance",0.199999999999978,0.5,mm,1
+3C,"spiral1: echo maps made together equal maps made one at a time",6.66133814775094e-16,1e-12,,1
+3C,"spiralN: echo time equals the hand calculation",0,1e-15,s,1
+3C,"spiralN: echo map exactly 1 at the reflector",1.11022302462516e-15,1e-12,,1
+3C,"spiralN: angle map at the reflector distance peaks at its direction",0.00674048194921117,0.05,deg,1
+3C,"spiralN: distance profile peaks at the reflector distance",0.199999999999978,0.5,mm,1
+3C,"spiralN: echo maps made together equal maps made one at a time",4.44089209850063e-16,1e-12,,1
+3C,"sunflower: echo time equals the hand calculation",1.73472347597681e-18,1e-15,s,1
+3C,"sunflower: echo map exactly 1 at the reflector",1.11022302462516e-15,1e-12,,1
+3C,"sunflower: angle map at the reflector distance peaks at its direction",0.0139046698234068,0.05,deg,1
+3C,"sunflower: distance profile peaks at the reflector distance",0.199999999999978,0.5,mm,1
+3C,"sunflower: echo maps made together equal maps made one at a time",4.44089209850063e-16,1e-12,,1
+3C,"speed of sound at the room's corners equals Cramer (1993)",0.131843725928206,0.2,m/s,1
+3D,"grid_sep, 5 kHz: map read from the scan grid: main peak at the true direction",0.00744599972399896,0.05,deg,1
+3D,"grid_sep, 5 kHz: map read from the scan grid: widths of the exact response",1.75945149294421e-06,0.05,deg,1
+3D,"grid_sep, 5 kHz: map read from the scan grid: unwanted peak of the exact response",6.60074583436199e-07,0.05,dB,1
+3D,"grid_sep, 20 kHz: map read from the scan grid: main peak at the true direction",0.0064199193008305,0.05,deg,1
+3D,"grid_sep, 20 kHz: map read from the scan grid: widths of the exact response",0.000115225405436625,0.05,deg,1
+3D,"grid_sep, 20 kHz: map read from the scan grid: unwanted peak of the exact response",0.000170675910946105,0.05,dB,1
+3D,"grid_rc, 5 kHz: map read from the scan grid: main peak at the true direction",0.0074553833058863,0.05,deg,1
+3D,"grid_rc, 5 kHz: map read from the scan grid: widths of the exact response",1.08848408686413e-06,0.05,deg,1
+3D,"grid_rc, 5 kHz: map read from the scan grid: unwanted peak of the exact response",4.95823545776375e-07,0.05,dB,1
+3D,"grid_rc, 20 kHz: map read from the scan grid: main peak at the true direction",0.00657169114660387,0.05,deg,1
+3D,"grid_rc, 20 kHz: map read from the scan grid: widths of the exact response",7.90410259519092e-05,0.05,deg,1
+3D,"grid_rc, 20 kHz: map read from the scan grid: unwanted peak of the exact response",4.05889172707674e-05,0.05,dB,1
+3D,"rings, 5 kHz: map read from the scan grid: main peak at the true direction",0.00745977604239174,0.05,deg,1
+3D,"rings, 5 kHz: map read from the scan grid: widths of the exact response",9.60847714281954e-07,0.05,deg,1
+3D,"rings, 5 kHz: map read from the scan grid: unwanted peak of the exact response",3.98426902137317e-07,0.05,dB,1
+3D,"rings, 20 kHz: map read from the scan grid: main peak at the true direction",0.00664342286609917,0.05,deg,1
+3D,"rings, 20 kHz: map read from the scan grid: widths of the exact response",6.35710702443504e-05,0.05,deg,1
+3D,"rings, 20 kHz: map read from the scan grid: unwanted peak of the exact response",5.93613661159509e-06,0.05,dB,1
+3D,"spiral1, 5 kHz: map read from the scan grid: main peak at the true direction",0.0159801212560381,0.05,deg,1
+3D,"spiral1, 5 kHz: map read from the scan grid: widths of the exact response",7.40088346162793e-07,0.05,deg,1
+3D,"spiral1, 5 kHz: map read from the scan grid: unwanted peak of the exact response",3.47627185703914e-07,0.05,dB,1
+3D,"spiral1, 20 kHz: map read from the scan grid: main peak at the true direction",0.0167211065273124,0.05,deg,1
+3D,"spiral1, 20 kHz: map read from the scan grid: widths of the exact response",3.05654350487572e-05,0.05,deg,1
+3D,"spiral1, 20 kHz: map read from the scan grid: unwanted peak of the exact response",3.20102562056945e-05,0.05,dB,1
+3D,"spiralN, 5 kHz: map read from the scan grid: main peak at the true direction",0.00747062337450654,0.05,deg,1
+3D,"spiralN, 5 kHz: map read from the scan grid: widths of the exact response",8.1362506421101e-07,0.05,deg,1
+3D,"spiralN, 5 kHz: map read from the scan grid: unwanted peak of the exact response",1.34078121050152e-07,0.05,dB,1
+3D,"spiralN, 20 kHz: map read from the scan grid: main peak at the true direction",0.00681902950666868,0.05,deg,1
+3D,"spiralN, 20 kHz: map read from the scan grid: widths of the exact response",3.58143660630361e-05,0.05,deg,1
+3D,"spiralN, 20 kHz: map read from the scan grid: unwanted peak of the exact response",6.09215228113413e-05,0.05,dB,1
+3D,"sunflower, 5 kHz: map read from the scan grid: main peak at the true direction",0.0146018532672025,0.05,deg,1
+3D,"sunflower, 5 kHz: map read from the scan grid: widths of the exact response",9.84193182063109e-07,0.05,deg,1
+3D,"sunflower, 5 kHz: map read from the scan grid: unwanted peak of the exact response",2.94852345206209e-07,0.05,dB,1
+3D,"sunflower, 20 kHz: map read from the scan grid: main peak at the true direction",0.0139745442559641,0.05,deg,1
+3D,"sunflower, 20 kHz: map read from the scan grid: widths of the exact response",6.41353617032436e-05,0.05,deg,1
+3D,"sunflower, 20 kHz: map read from the scan grid: unwanted peak of the exact response",7.41813321010198e-05,0.05,dB,1
+3D,"uniform line d = 0.44 lambda: width equals the exact value",7.69871189021387e-08,0.01,deg,1
+3D,"uniform line d = 0.44 lambda: strongest unwanted peak equals the exact value",1.41112650453579e-08,0.1,dB,1
+3D,"uniform line d = 1.50 lambda: width equals the exact value",2.33604536603593e-07,0.01,deg,1
+3D,"uniform line d = 1.50 lambda: strongest unwanted peak equals the exact value",3.12114238346303e-05,0.1,dB,1
+3D,"uniform line d = 1.50 lambda: repeated peak reported at 0 dB",-3.12114322927465e-05,-0.1,dB,1
+3D,"uniform line d = 1.50 lambda: repeated peak on its exact ridge",0.000124311768879337,0.00872653549837393,s_y,1
+3D,"map without a distinct minimum: no unwanted peak is invented",1,1,reported none,1
+3D,"two-source dip equals the exact value",0,0.01,dB,1
+3D,"two sources without a minimum: not separated",1,1,reported,1
+3D,"range width equals the exact sinc^2 width",1.64945152994478e-07,0.0001,m,1
+3D,"distance error equals the known offset",1.73472347597681e-17,0.0001,m,1
+3D,"side peak in distance equals the exact sinc^2 side peak",3.73433406739565e-05,0.01,dB,1
+3D,"profile without a minimum: no side peak is invented",1,1,reported none,1
+3D,"noise floor of a constant map",0,1e-12,dB,1
+3D,"variation of a constant map",0,1e-12,dB,1
+3D,"contrast and relative-power error by definition",0,0,dB,1
+3E,"grid_sep: no condition exceeds the score",0.000529159622745468,0.05,dB,1
+3E,"grid_sep: the score is reached by an actual condition",-2.02475497790289e-06,0.25,dB,1
+3E,"grid_rc: no condition exceeds the score",0.000506218801705316,0.05,dB,1
+3E,"grid_rc: the score is reached by an actual condition",-1.87016206965041e-07,0.25,dB,1
+3E,"rings: no condition exceeds the score",0.00103624217893561,0.05,dB,1
+3E,"rings: the score is reached by an actual condition",-0.00584631618250242,0.25,dB,1
+3E,"spiral1: no condition exceeds the score",-0.014519806690279,0.05,dB,1
+3E,"spiral1: the score is reached by an actual condition",-0.000984481072055843,0.25,dB,1
+3E,"spiralN: no condition exceeds the score",-0.0184740157426493,0.05,dB,1
+3E,"spiralN: the score is reached by an actual condition",0.0211275098453374,0.25,dB,1
+3E,"sunflower: no condition exceeds the score",0.00202279435852404,0.05,dB,1
+3E,"sunflower: the score is reached by an actual condition",-8.94074267066003e-07,0.25,dB,1
+3E,"rule checker: two microphones side by side, rotated 0 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones end to end, rotated 0 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones side by side, rotated 0 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones end to end, rotated 0 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones side by side, rotated 45 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones end to end, rotated 45 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones side by side, rotated 45 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones end to end, rotated 45 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones side by side, rotated 90 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones end to end, rotated 90 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones side by side, rotated 90 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones end to end, rotated 90 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones side by side, rotated 180 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones end to end, rotated 180 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones side by side, rotated 180 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones end to end, rotated 180 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: two microphones at right angles, rotated 0 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: two microphones at right angles, rotated 0 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 0 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 0 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 90 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 90 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 180 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 180 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 270 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the lens hole, rotated 270 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 0 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 0 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 90 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 90 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 180 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 180 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 45 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at the board edge, rotated 45 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at a screw, rotated 0 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at a screw, rotated 0 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at a screw, rotated 90 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at a screw, rotated 90 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at a screw, rotated 180 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at a screw, rotated 180 deg, 1 um over the limit",0,0,allowed,1
+3E,"rule checker: microphone at a screw, rotated 270 deg, 1 um clear of the limit",1,1,allowed,1
+3E,"rule checker: microphone at a screw, rotated 270 deg, 1 um over the limit",0,0,allowed,1
+conv,"scan_step: refinement 0.5 -> 0.25 changes the peak position change [deg]",0.0208423010763327,0.05,,1
+conv,"scan_step: refinement 0.5 -> 0.25 changes the width change [deg]",0.000783071598188911,0.05,,1
+conv,"scan_step: refinement 0.5 -> 0.25 changes the unwanted peak change [dB]",0.0191100072619519,0.05,,1
+conv,"k_step: refinement 0.25 -> 0.125 changes the score change [dB]",0.00591862864248682,0.05,,1
+conv,"ray_n: refinement 360 -> 720 changes the score change [dB]",0,0.05,,1
+conv,"view_edge_pts: refinement 51 -> 204 changes the score change [dB]",3.32772087983102e-05,0.05,,1
+conv,"ray_step: refinement 0.002 -> 0.001 changes the unwanted change [dB]",0,0.05,,1
+conv,"cut_step, cut_tol: refinement 0.5 -> 0.25 changes the width change [deg]",8.11733720240682e-08,0.005,,1
+conv,"width sources: refinement 9 -> 548 changes the worst width change [deg]",0,0.1,,1
+conv,"f_step [octave]: refinement 0.0416667 -> 0.0208333 changes the worst centre unwanted change [dB]",0.0192069770091683,0.05,,1
+conv,"dist_step [mm]: refinement 1 -> 0.5 changes the range width change [mm]",0.00105246715254026,0.5,,1
+conv,"min_rise: refinement 0.001 -> 0.0001 changes the score change [dB]",0,0.05,,1
+3F,"grid plane: the full-scan best meets every rule and limit",2.53778510494445,100,dB,1
+3F,"grid plane: the search reaches the full-scan best",-0.0464865431210919,0.2,dB,1
+3G,"req.n_mics matches its document",1,1,match,1
+3G,"req.board_max matches its document",1,1,match,1
+3G,"req.f_upper(1) matches its document",1,1,match,1
+3G,"req.f_upper(2) matches its document",1,1,match,1
+3G,"req.active_band(1,:) matches its document",1,1,match,1
+3G,"req.active_band(2,:) matches its document",1,1,match,1
+3G,"req.width_p matches its document",1,1,match,1
+3G,"req.width_a matches its document",1,1,match,1
+3G,"req.peak_limit matches its document",1,1,match,1
+3G,"req.peak_goal matches its document",1,1,match,1
+3G,"req.dist_p matches its document",1,1,match,1
+3G,"req.dist_a matches its document",1,1,match,1
+3G,"mic.len, wid, hgt matches its document",1,1,match,1
+3G,"mic.port_end matches its document",1,1,match,1
+3G,"mic.pcb_hole matches its document",1,1,match,1
+3G,"mic.aop matches its document",1,1,match,1
+3G,"tx.flange_d, body_d matches its document",1,1,match,1
+3G,"tx.spl_2v83 matches its document",1,1,match,1
+3G,"cam.f_lens matches its document",1,1,match,1
+3G,"cam.fov_full matches its document",1,1,match,1
+3G,"cam.sensor_full matches its document",1,1,match,1
+3G,"cam.sensor_720p matches its document",1,1,match,1
+3G,"rule.hole_d matches its document",1,1,match,1
+3G,"rule.hole_clear matches its document",1,1,match,1
+3G,"rule.edge matches its document",1,1,match,1
+3G,"rule.screw_c, screw_keep matches its document",1,1,match,1
+3G,"rule.courtyard matches its document",1,1,match,1
+3G,"chain.f_pdm matches its document",1,1,match,1
+3G,"chain.decim, fs matches its document",1,1,match,1

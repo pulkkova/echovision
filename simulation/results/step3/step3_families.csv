@@ -1,0 +1,7 @@
+family,integer,rotation,parameters_SI,pattern_Q
+grid_sep,8,radial,0.012 0.085 2 0.012 0.085 2,1
+grid_rc,8,radial,0.012 0.085 0.85 2 2 0.012 0.085 0.85 2 2,1
+rings,4,radial,0.015 0.09 2 0.5 0,1
+spiral1,1,radial,0.012 0.09 2 3 0,1
+spiralN,4,radial,0.012 0.09 2 0.5 0,1
+sunflower,1,radial,0.012 0.09 2 0,0.96875

@@ -1,0 +1,13 @@
+setting,value,refined_value,change,measure,tolerance
+"scan_step",0.5,0.25,0.0208423010763327,peak position change [deg],0.05
+"scan_step",0.5,0.25,0.000783071598188911,width change [deg],0.05
+"scan_step",0.5,0.25,0.0191100072619519,unwanted peak change [dB],0.05
+"k_step",0.25,0.125,0.00591862864248682,score change [dB],0.05
+"ray_n",360,720,0,score change [dB],0.05
+"view_edge_pts",51,204,3.32772087983102e-05,score change [dB],0.05
+"ray_step",0.002,0.001,0,unwanted change [dB],0.05
+"cut_step, cut_tol",0.5,0.25,8.11733720240682e-08,width change [deg],0.005
+"width sources",9,548,0,worst width change [deg],0.1
+"f_step [octave]",0.0416666666666667,0.0208333333333333,0.0192069770091683,worst centre unwanted change [dB],0.05
+"dist_step [mm]",1,0.5,0.00105246715254026,range width change [mm],0.5
+"min_rise",0.001,0.0001,0,score change [dB],0.05

@@ -1,0 +1,17 @@
+check,value,result
+"logic clock","98.3051 MHz from 125 MHz: MMCM M = 29.000, D = 5, O = 7.375 (VCO 725.0 MHz)",pass
+"PDM clock","3.072034 MHz = logic clock / 32 (+11 ppm from 3.072 MHz), PCM rate 48.001 kHz",pass
+"clock cable","100 ohm + 100 pF at the buffer input: the edge arrives once; tau = (100 + 100) ohm x 100 pF = 20 ns, charged (5 tau = 100 ns) within the 156 ns half period",pass
+"clock edge at the buffer","first step 2.36 V (needs 2.25 V): 0.11 V above the threshold while the FPGA output is at most 47 ohm (40 ohm assumed); 1.3 V/ns (needs 1 V/ns)",pass
+"clock edge at the microphones","8 inputs of 10 pF reach the 13 ns limit with 51 pF of trace per buffer output (395 mm at 130 pF/m): the board rule",pass
+"duty cycle","high and low times differ by 8.7 ns at the trace limit (FPGA 1.0, buffer 2 x 0.18, microphone switching level 2 x 3.66); 48-52 % allows 13 ns",pass
+"data timing, high-speed ports","path 122.6 ns (FPGA out 6.0, cables 3.0, buffer 2.0, board clock trace 2.6, clock edge 4.1, t_DV 100.0, board data trace 2.0, FPGA in 3.0) in a 156.2 ns half period: 33.6 ns to spare",pass
+"data timing, JE (200 ohm)","32.3 ns to spare",pass
+"data timing, JA","26.7 ns to spare with up to 1000 ohm in series",pass
+"data held after sampling","at least 5.8 ns: the microphone holds its bit 5 ns past its clock edge, which comes after the FPGA samples",pass
+"two microphones on one line","released 30 ns after an edge at most, driven 40 ns after at least",pass
+"data line wiring","200 pF allowed: after the cable (15 pF) and the FPGA pin (10 pF), 1.3 m of board trace; the board needs at most 0.3 m, counted in the data timing path",pass
+"crosstalk on paired data lines","lines switch only 40-100 ns after a clock edge and settle 34 ns before sampling",pass
+"pins","36 of 40 Pmod signals used, 4 spare",pass
+"3.3 V load","93 mA (JB) + 20 mA while the amplifier is on (JE); 1 A per port, 1.5 A for the whole Zybo rail",pass; Phase 2 adds the Zybo's own use of the rail
+"supply ranges","Zybo states 3.3 V +-10 % (2.97-3.63 V); microphone 1.62-3.6 V, buffer 3.0-3.6 V, amplifier 2.0-5.5 V",pass at 3.3 V +-9 %; Phase 2 confirms the regulator accuracy

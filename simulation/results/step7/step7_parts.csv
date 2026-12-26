@@ -1,0 +1,14 @@
+part,use,quantity,unit_price_USD,price_basis,source,total_USD,read_on
+"IM72D128V01XTMA1","microphone",64,1.8208,price at 50 or more,"Digi-Key US, product page",116.5312,2026-12-26
+"1 uF 0402 X5R, e.g. CL05A105KA5NQNC","microphone supply",64,0.19,single-unit price (upper bound),"Digi-Key US, search listing",12.16,2026-12-26
+"100 nF 0402 X7R, e.g. CL05B104KO5NNNC","microphone supply",64,0.0136,price at 50 or more,"Digi-Key US, product page",0.8704,2026-12-26
+"CDCLVC1108PWR","clock buffer, 1:8",1,5.55,single unit,"Digi-Key US, product page",5.55,2026-12-26
+"100 ohm resistor, 0402","end of the clock cable",1,0.1,estimate,"-",0.1,2026-12-26
+"100 pF capacitor, 0402 C0G","end of the clock cable",1,0.1,estimate,"-",0.1,2026-12-26
+"PAM8302AASCR","transmitter amplifier",1,0.66,single unit,"Digi-Key US, search listing",0.66,2026-12-26
+"ND16FA-6","transmitter",1,8.98,single unit,"Parts Express (275-025), product page",8.98,2026-12-26
+"Pmod cable 2 x 6 pins, 7 inch (240-109)","board to Zybo",5,5,single unit,"Digi-Key US, product page",25,2026-12-26
+"Pcam 5C (410-358)","camera",1,53,single unit,"Digi-Key US, search listing",53,2026-12-26
+"Zybo Z7-20","processing and video output",1,-,owned,"-",0,-
+"Zybo power adapter, 5 V","power (L2)",1,-,owned,"-",0,-
+"HDMI cable","video to the display",1,-,owned,"-",0,-

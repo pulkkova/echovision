@@ -1,0 +1,5 @@
+setting,value,rule
+window,100 ms,shortest that meets P10 for every design and each of 10 noise records
+aiming distance,0.91 m,plane wave if every 0.5 m pair meets P7 and P8; else the distance with equal curvature error at 0.5 and 5 m
+map step of the device,1.99 deg,a quarter of the narrowest main response: a peak between points loses at most about 0.4 dB
+speed of sound in the processing,343 m/s,fixed; the true speed follows the room (step5_sound_speed)

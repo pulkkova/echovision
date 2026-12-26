@@ -1,0 +1,97 @@
+option,family,integer,rotation,rank_dB,status,reason,parameters_SI
+20 kHz,grid_sep,4,equal,5.52613205109801,excluded,4.14 dB above the best of the family,0.01558 0.06764 2.185 0.02317 0.06863 1.119
+20 kHz,grid_sep,4,radial,5.55154434017634,excluded,4.17 dB above the best of the family,0.02484 0.0646 3.959 0.01862 0.09203 2.646
+20 kHz,grid_sep,4,along,5.5159778175281,excluded,4.13 dB above the best of the family,0.01559 0.06758 1.618 0.01739 0.0569 2.476
+20 kHz,grid_sep,8,equal,1.38217481681872,shortlisted,score 1.38 dB above the unwanted-peak limit,0.02036 0.08364 2.186 0.01827 0.05376 1.276
+20 kHz,grid_sep,8,radial,1.38217481681872,excluded,0.00 dB above the best of the family,0.02036 0.08364 2.186 0.01827 0.05376 1.276
+20 kHz,grid_sep,8,along,1.38217481681872,excluded,0.00 dB above the best of the family,0.02036 0.08364 2.186 0.01827 0.05376 1.276
+20 kHz,grid_sep,16,equal,5.17555334694891,excluded,3.79 dB above the best of the family,0.03128 0.07496 2.383 0.03008 0.05413 3.092
+20 kHz,grid_sep,16,radial,5.17981891748989,excluded,3.80 dB above the best of the family,0.0217 0.09188 3.423 0.02931 0.05274 3.517
+20 kHz,grid_sep,16,along,5.18157187211906,excluded,3.80 dB above the best of the family,0.01831 0.089 2.632 0.02845 0.05126 3.708
+20 kHz,grid_rc,4,equal,2.67092493743364,excluded,6.59 dB above the best of the family,0.01781 0.06876 1.25 3.463 2.144 0.01258 0.08109 1.07 2.243 1.051
+20 kHz,grid_rc,4,radial,2.67092493743364,excluded,6.59 dB above the best of the family,0.01781 0.06876 1.25 3.463 2.144 0.01258 0.08109 1.07 2.243 1.051
+20 kHz,grid_rc,4,along,2.67052805703097,excluded,6.59 dB above the best of the family,0.01637 0.06322 1.25 3.653 2.016 0.02557 0.08352 1.025 1.951 2.72
+20 kHz,grid_rc,8,equal,-3.92294924928609,shortlisted,meets the unwanted-peak limit,0.01705 0.06994 1.25 4 1.977 0.02057 0.09281 0.8 1.005 2.946
+20 kHz,grid_rc,8,radial,-3.92294924928609,excluded,0.00 dB above the best of the family,0.01705 0.06994 1.25 4 1.977 0.02057 0.09281 0.8 1.005 2.946
+20 kHz,grid_rc,8,along,-3.82064586949374,excluded,0.10 dB above the best of the family,0.01743 0.08097 0.8667 1.143 3.148 0.01778 0.06114 1.233 3.686 1.589
+20 kHz,grid_rc,16,equal,2.67025625506948,excluded,6.59 dB above the best of the family,0.02772 0.08305 0.8209 1.35 1.954 0.01825 0.07042 1.25 2.66 3.981
+20 kHz,grid_rc,16,radial,2.67216220621092,excluded,6.60 dB above the best of the family,0.01543 0.08597 0.9621 1.178 1.397 0.01421 0.05485 1.25 3.161 3.987
+20 kHz,grid_rc,16,along,2.67216220621092,excluded,6.60 dB above the best of the family,0.01543 0.08597 0.9621 1.178 1.397 0.01421 0.05485 1.25 3.161 3.987
+20 kHz,rings,2,equal,-5.75006467425634,excluded,0.60 dB above the best of the family,0.04 0.0851 1.547 0.2884 5.948
+20 kHz,rings,2,radial,-5.75006467425634,excluded,0.60 dB above the best of the family,0.04 0.0851 1.547 0.2884 5.948
+20 kHz,rings,2,along,-5.75006467425634,excluded,0.60 dB above the best of the family,0.04 0.0851 1.547 0.2884 5.948
+20 kHz,rings,3,equal,-6.32097976849114,excluded,0.03 dB above the best of the family,0.01537 0.09456 1.736 0.09683 2.121
+20 kHz,rings,3,radial,-6.32097976849114,excluded,0.03 dB above the best of the family,0.01537 0.09456 1.736 0.09683 2.121
+20 kHz,rings,3,along,-6.34932637741619,shortlisted,meets the unwanted-peak limit,0.01537 0.09482 1.746 0.04996 2.661
+20 kHz,rings,4,equal,-5.30090901200291,excluded,1.05 dB above the best of the family,0.01866 0.09448 1.257 0.3379 6.283
+20 kHz,rings,4,radial,-5.30090901200291,excluded,1.05 dB above the best of the family,0.01866 0.09448 1.257 0.3379 6.283
+20 kHz,rings,4,along,-5.30090901200291,excluded,1.05 dB above the best of the family,0.01866 0.09448 1.257 0.3379 6.283
+20 kHz,rings,5,equal,100.5625,excluded,breaks a rule,0.01983 0.08905 3.747 0.4777 1.997
+20 kHz,rings,5,radial,100.25,excluded,breaks a rule,0.01005 0.09359 3.335 0 5.486
+20 kHz,rings,5,along,100.25,excluded,breaks a rule,0.01 0.095 3.291 0 5.651
+20 kHz,rings,6,equal,100.75,excluded,breaks a rule,0.025 0.065 1.32 0.07143 0.5712
+20 kHz,rings,6,radial,100.71875,excluded,breaks a rule,0.01016 0.09263 3.451 0.4265 2.139
+20 kHz,rings,6,along,100.71875,excluded,breaks a rule,0.01016 0.09263 3.451 0.4265 2.139
+20 kHz,spiral1,1,equal,-5.07934579917726,shortlisted,meets the unwanted-peak limit,0.03363 0.0943 1.406 1.538 0.1732
+20 kHz,spiral1,1,radial,-5.07934579917726,excluded,0.00 dB above the best of the family,0.03363 0.0943 1.406 1.538 0.1732
+20 kHz,spiral1,1,along,-5.07934579917726,excluded,0.00 dB above the best of the family,0.03363 0.0943 1.406 1.538 0.1732
+20 kHz,spiralN,2,equal,-3.92739018679381,shortlisted,meets the unwanted-peak limit,0.03361 0.09289 1.6 0.8645 1.959
+20 kHz,spiralN,2,radial,-3.92739018679381,excluded,0.00 dB above the best of the family,0.03361 0.09289 1.6 0.8645 1.959
+20 kHz,spiralN,2,along,-3.92739018679381,excluded,0.00 dB above the best of the family,0.03361 0.09289 1.6 0.8645 1.959
+20 kHz,spiralN,4,equal,-3.29215486664319,excluded,0.64 dB above the best of the family,0.0353 0.095 1.272 0.3302 5.016
+20 kHz,spiralN,4,radial,-3.29215486664319,excluded,0.64 dB above the best of the family,0.0353 0.095 1.272 0.3302 5.016
+20 kHz,spiralN,4,along,-3.29215486664319,excluded,0.64 dB above the best of the family,0.0353 0.095 1.272 0.3302 5.016
+20 kHz,spiralN,8,equal,-2.77271114691843,excluded,1.15 dB above the best of the family,0.04 0.095 1.334 0.287 4.588
+20 kHz,spiralN,8,radial,-2.77271114691843,excluded,1.15 dB above the best of the family,0.04 0.095 1.334 0.287 4.588
+20 kHz,spiralN,8,along,-2.77271114691843,excluded,1.15 dB above the best of the family,0.04 0.095 1.334 0.287 4.588
+20 kHz,sunflower,1,equal,-3.59493008289184,excluded,0.00 dB above the best of the family,0.02658 0.095 1.205 5.611
+20 kHz,sunflower,1,radial,-3.59545869816422,shortlisted,meets the unwanted-peak limit,0.02658 0.095 1.209 2.419
+20 kHz,sunflower,1,along,-3.59493008289184,excluded,0.00 dB above the best of the family,0.02658 0.095 1.205 5.611
+15 kHz,grid_sep,4,equal,5.17725450820049,excluded,5.83 dB above the best of the family,0.03438 0.06191 3.517 0.02706 0.08986 1.114
+15 kHz,grid_sep,4,radial,5.17115450393667,excluded,5.82 dB above the best of the family,0.03404 0.0613 1.634 0.01206 0.0757 2.849
+15 kHz,grid_sep,4,along,5.17115450393667,excluded,5.82 dB above the best of the family,0.03404 0.0613 1.634 0.01206 0.0757 2.849
+15 kHz,grid_sep,8,equal,-0.652159486649614,shortlisted,meets the unwanted-peak limit,0.02668 0.07683 2.804 0.01781 0.05691 2.039
+15 kHz,grid_sep,8,radial,-0.652159486649614,excluded,0.00 dB above the best of the family,0.02668 0.07683 2.804 0.01781 0.05691 2.039
+15 kHz,grid_sep,8,along,-0.652159486649614,excluded,0.00 dB above the best of the family,0.02668 0.07683 2.804 0.01781 0.05691 2.039
+15 kHz,grid_sep,16,equal,4.45067821686706,excluded,5.10 dB above the best of the family,0.03231 0.08763 1.502 0.02273 0.05305 3.171
+15 kHz,grid_sep,16,radial,4.45656672998304,excluded,5.11 dB above the best of the family,0.0222 0.08453 1.677 0.02412 0.05626 1.935
+15 kHz,grid_sep,16,along,4.45067821686706,excluded,5.10 dB above the best of the family,0.03231 0.08763 1.502 0.02273 0.05305 3.171
+15 kHz,grid_rc,4,equal,2.67092493743364,excluded,7.44 dB above the best of the family,0.01781 0.06876 1.25 3.463 2.144 0.01258 0.08109 1.07 2.243 1.051
+15 kHz,grid_rc,4,radial,2.67092493743364,excluded,7.44 dB above the best of the family,0.01781 0.06876 1.25 3.463 2.144 0.01258 0.08109 1.07 2.243 1.051
+15 kHz,grid_rc,4,along,2.67052805703097,excluded,7.44 dB above the best of the family,0.01637 0.06322 1.25 3.653 2.016 0.02557 0.08352 1.025 1.951 2.72
+15 kHz,grid_rc,8,equal,-4.77251482593196,shortlisted,meets the unwanted-peak limit,0.0176 0.08356 0.8112 1.04 3.459 0.01566 0.05911 1.204 1.918 2.79
+15 kHz,grid_rc,8,radial,-4.77251482593196,excluded,0.00 dB above the best of the family,0.0176 0.08356 0.8112 1.04 3.459 0.01566 0.05911 1.204 1.918 2.79
+15 kHz,grid_rc,8,along,-4.77251482593196,excluded,0.00 dB above the best of the family,0.0176 0.08356 0.8112 1.04 3.459 0.01566 0.05911 1.204 1.918 2.79
+15 kHz,grid_rc,16,equal,2.67025625506948,excluded,7.44 dB above the best of the family,0.02772 0.08305 0.8209 1.35 1.954 0.01825 0.07042 1.25 2.66 3.981
+15 kHz,grid_rc,16,radial,2.67216220621092,excluded,7.44 dB above the best of the family,0.01543 0.08597 0.9621 1.178 1.397 0.01421 0.05485 1.25 3.161 3.987
+15 kHz,grid_rc,16,along,2.67216220621092,excluded,7.44 dB above the best of the family,0.01543 0.08597 0.9621 1.178 1.397 0.01421 0.05485 1.25 3.161 3.987
+15 kHz,rings,2,equal,-6.56900473363497,excluded,0.47 dB above the best of the family,0.04 0.08158 1 0.2884 5.948
+15 kHz,rings,2,radial,-6.56900473363497,excluded,0.47 dB above the best of the family,0.04 0.08158 1 0.2884 5.948
+15 kHz,rings,2,along,-6.56900473363497,excluded,0.47 dB above the best of the family,0.04 0.08158 1 0.2884 5.948
+15 kHz,rings,3,equal,-7.03576365821314,excluded,0.00 dB above the best of the family,0.03123 0.095 2.013 0.4103 6.283
+15 kHz,rings,3,radial,-7.0302074890053,excluded,0.01 dB above the best of the family,0.01702 0.09224 1.787 0.5 3.556
+15 kHz,rings,3,along,-7.03831720791993,shortlisted,meets the unwanted-peak limit,0.03123 0.095 2.013 0.4103 6.268
+15 kHz,rings,4,equal,-6.00032803541075,excluded,1.04 dB above the best of the family,0.01337 0.09389 1.722 0.5 0
+15 kHz,rings,4,radial,-6.00032803541075,excluded,1.04 dB above the best of the family,0.01337 0.09389 1.722 0.5 0
+15 kHz,rings,4,along,-6.03268984778108,excluded,1.01 dB above the best of the family,0.0136 0.09491 1.778 0.5 0
+15 kHz,rings,5,equal,100.5625,excluded,breaks a rule,0.01983 0.08905 3.747 0.4777 1.997
+15 kHz,rings,5,radial,100.25,excluded,breaks a rule,0.01005 0.09359 3.335 0 5.486
+15 kHz,rings,5,along,100.25,excluded,breaks a rule,0.01 0.095 3.291 0 5.651
+15 kHz,rings,6,equal,100.75,excluded,breaks a rule,0.025 0.065 1.32 0.07143 0.5712
+15 kHz,rings,6,radial,100.71875,excluded,breaks a rule,0.01016 0.09263 3.451 0.4265 2.139
+15 kHz,rings,6,along,100.71875,excluded,breaks a rule,0.01016 0.09263 3.451 0.4265 2.139
+15 kHz,spiral1,1,equal,-6.23778248853081,shortlisted,meets the unwanted-peak limit,0.0178 0.095 1.141 2.29 1.797
+15 kHz,spiral1,1,radial,-6.23778248853081,excluded,0.00 dB above the best of the family,0.0178 0.095 1.141 2.29 1.797
+15 kHz,spiral1,1,along,-6.23778248853081,excluded,0.00 dB above the best of the family,0.0178 0.095 1.141 2.29 1.797
+15 kHz,spiralN,2,equal,-5.84411442871305,shortlisted,meets the unwanted-peak limit,0.02904 0.09257 1.674 1.059 0.2784
+15 kHz,spiralN,2,radial,-5.84411442871305,excluded,0.00 dB above the best of the family,0.02904 0.09257 1.674 1.059 0.2784
+15 kHz,spiralN,2,along,-5.84411442871305,excluded,0.00 dB above the best of the family,0.02904 0.09257 1.674 1.059 0.2784
+15 kHz,spiralN,4,equal,-4.97897952269885,excluded,0.87 dB above the best of the family,0.02852 0.095 1.044 0.4499 6.038
+15 kHz,spiralN,4,radial,-4.97897952269885,excluded,0.87 dB above the best of the family,0.02852 0.095 1.044 0.4499 6.038
+15 kHz,spiralN,4,along,-4.97897952269885,excluded,0.87 dB above the best of the family,0.02852 0.095 1.044 0.4499 6.038
+15 kHz,spiralN,8,equal,-3.93686916796865,excluded,1.91 dB above the best of the family,0.04 0.095 1.544 0.287 5.434
+15 kHz,spiralN,8,radial,-3.93686916796865,excluded,1.91 dB above the best of the family,0.04 0.095 1.544 0.287 5.434
+15 kHz,spiralN,8,along,-3.93836352733167,excluded,1.91 dB above the best of the family,0.04 0.095 1.544 0.287 5.299
+15 kHz,sunflower,1,equal,-3.59493008289184,excluded,0.00 dB above the best of the family,0.02658 0.095 1.205 5.611
+15 kHz,sunflower,1,radial,-3.59545869816422,shortlisted,meets the unwanted-peak limit,0.02658 0.095 1.209 2.419
+15 kHz,sunflower,1,along,-3.59493008289184,excluded,0.00 dB above the best of the family,0.02658 0.095 1.205 5.611

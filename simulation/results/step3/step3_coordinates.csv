@@ -1,0 +1,12 @@
+quantity,definition
+origin,"array centre, in the Y-Z plane of the board"
++X,"forward, out of the front face"
++Y,"right, seen from behind looking forward"
++Z,"up"
+a,"horizontal angle, positive toward +Y"
+e,"vertical angle, positive toward +Z"
+u,"(cos e cos a, cos e sin a, sin e)"
+s,"direction cosines (u_y, u_z) = (cos e sin a, sin e)"
+r_m,"(0, y_m, z_m): sound port of microphone m"
+phi_m,"rotation about +X from +Y toward +Z: direction of the long end (VDD end) of the cell"
+tau_m,"arrival delay of a distant source: -r_m . u / c"

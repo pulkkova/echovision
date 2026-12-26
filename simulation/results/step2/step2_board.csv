@@ -1,0 +1,7 @@
+item,size_mm,shape_and_position
+board,200,"square, centre (0,0)"
+usable,198,"square, centre (0,0)"
+lens_hole,15,"circle, centre (0,0)"
+hole_keepout,16,"circle, centre (0,0)"
+screw_keepout,8,"circles, centres (+-95.0, +-95.0) mm"
+transmitter,32.5,"circle, centre (0, 118.25) mm, outside the board"

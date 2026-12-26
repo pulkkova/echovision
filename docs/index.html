@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Echovision Works — Acoustics, Signal Processing, and FPGA Architecture</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-soft: #f6f8fa;
+    --border: #e1e6ee;
+    --ink: #18202c;
+    --muted: #526074;
+    --blue: #1a5ca3;
+    --blue-soft: #eef5fc;
+    --amber: #c95218;
+    --green: #147a52;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", Cambria, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    max-width: 1140px;
+    margin: 0 auto;
+    gap: 48px;
+    padding: 40px 28px 96px;
+  }
+
+  /* Academic Margin TOC */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 18px;
+    border-right: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .toc-title {
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .toc-part {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    margin: 16px 0 4px;
+  }
+  .toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 3px 0 3px 10px;
+    border-left: 2px solid transparent;
+    line-height: 1.4;
+    transition: color 0.14s, border-color 0.14s;
+  }
+  .toc a:hover { color: var(--ink); }
+  .toc a.active { color: var(--blue); border-left-color: var(--blue); font-weight: 600; }
+
+  main { min-width: 0; max-width: 780px; }
+
+  /* Academic Title Block */
+  .doc-header {
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .doc-header h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 3.8vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .doc-header p.abstract {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--muted);
+    line-height: 1.62;
+  }
+
+  /* Part Dividers */
+  .part-banner {
+    margin: 52px 0 18px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .part-banner .part-num {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--blue);
+  }
+  .part-banner h2 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Continuous Academic Sections */
+  section {
+    padding: 8px 0 28px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #eef1f6;
+  }
+  section:last-child { border-bottom: none; }
+  section h3 {
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-size: 23px;
+    line-height: 1.28;
+    font-weight: 700;
+  }
+  .sec-num { color: var(--blue); font-family: var(--font-sans); font-weight: 700; margin-right: 8px; }
+  section h4 {
+    margin: 24px 0 8px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-soft);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* Equations */
+  .eq {
+    background: var(--surface-soft);
+    border-left: 3px solid var(--blue);
+    padding: 12px 16px;
+    margin: 16px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eq .math {
+    font-family: var(--font-mono);
+    font-size: 14.2px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .eq .note {
+    font-size: 13.2px;
+    color: var(--muted);
+  }
+
+  /* Understated Academic Note */
+  .callout {
+    border-left: 3px solid var(--green);
+    background: var(--surface-soft);
+    padding: 13px 16px;
+    margin: 18px 0;
+    font-size: 15px;
+  }
+  .callout-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  /* Academic Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 14.2px;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-soft);
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Figures & Interactive Diagrams */
+  .figure-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 16px 18px;
+    margin: 22px 0;
+  }
+  .figure-header {
+    margin-bottom: 10px;
+  }
+  .figure-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    background: var(--surface-soft);
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .control-group label { font-weight: 600; white-space: nowrap; }
+  .control-group input[type="range"] { width: 132px; accent-color: var(--blue); cursor: pointer; }
+  .val-tag {
+    font-family: var(--font-mono);
+    font-size: 12.8px;
+    color: var(--ink);
+    min-width: 58px;
+    text-align: right;
+  }
+  .btn-group {
+    display: inline-flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .btn-group button {
+    border: none;
+    background: transparent;
+    padding: 5px 11px;
+    font-size: 12.8px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-right: 1px solid #cbd5e1;
+  }
+  .btn-group button:last-child { border-right: none; }
+  .btn-group button.active { background: var(--blue); color: #ffffff; }
+  .btn-group button.active-amber { background: var(--amber); color: #ffffff; }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #ffffff;
+    border: 1px solid #edf1f7;
+  }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: var(--surface-soft);
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stat-chip strong { font-family: var(--font-mono); color: var(--ink); font-weight: 600; }
+  .caption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* FPGA Explorer */
+  .fpga-meters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .meter-card {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .meter-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .meter-val { font-size: 16.5px; font-weight: 700; font-family: var(--font-mono); margin: 2px 0 6px; }
+  .bar-track { height: 5px; background: #e2e8f0; border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--blue); transition: width 0.2s ease, background 0.2s ease; }
+
+  .block-detail {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: var(--surface-soft);
+    border-left: 3px solid var(--blue);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .svg-clickable { cursor: pointer; }
+  .svg-clickable rect { transition: stroke-width 0.12s; }
+  .svg-clickable:hover rect { filter: brightness(0.97); }
+
+  @media (max-width: 920px) {
+    .page { grid-template-columns: 1fr; padding: 20px 16px 64px; gap: 24px; }
+    .toc { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 14px; padding-right: 0; }
+    .fpga-meters { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <nav class="toc" aria-label="Table of Contents">
+    <div class="toc-title">Contents</div>
+    <div class="toc-part">Part I · Acoustics and Arrays</div>
+    <a href="#s1">1. System Overview</a>
+    <a href="#s2">2. Acoustic Waves and Decibels</a>
+    <a href="#s3">3. Direction from Arrival Delay</a>
+    <a href="#s4">4. 64-Microphone Beamforming</a>
+    <div class="toc-part">Part II · Imaging and Optics</div>
+    <a href="#s5">5. Passive Frequency-Domain Imaging</a>
+    <a href="#s6">6. Active Chirp Echolocation</a>
+    <a href="#s7">7. Camera Projection and Overlay</a>
+    <div class="toc-part">Part III · Digital Hardware</div>
+    <a href="#s8">8. MEMS, Sampling, and Decimation</a>
+    <a href="#s9">9. FPGA and ARM Architecture</a>
+    <a href="#s10">10. Physical Limits and Verification</a>
+  </nav>
+
+  <main>
+    <header class="doc-header">
+      <h1>How Echovision Works</h1>
+      <p class="abstract">
+        A step-by-step technical guide to acoustic imaging: from sound waves and microphone arrays to chirp echolocation, 1-bit digital audio filtering, and real-time FPGA and ARM processing.
+      </p>
+    </header>
+
+    <!-- ================= PART I ================= -->
+    <div class="part-banner">
+      <span class="part-num">Part I</span>
+      <h2>Wave Propagation, Arrival Delays, and Array Beamforming</h2>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section id="s1">
+      <h3><span class="sec-num">1.</span>System Overview</h3>
+      <p>
+        <strong>Echovision</strong> is a real-time acoustic camera. It records sound using <strong>64 miniature microphones</strong> on a flat <strong>200 × 200 mm</strong> printed circuit board (PCB). From these recordings, it calculates where sound energy comes from in front of the board and draws a colour intensity map on top of live 1280 × 720 video at 30 frames per second (720p30) from a camera in the centre of the board.
+      </p>
+      <p>
+        The system uses the same sensor board and processing board in two operating modes. The processing board combines programmable digital hardware and a standard processor on a single chip, explained in Part III.
+      </p>
+      <ul>
+        <li><strong>Passive mode (2–20 kHz, 10 maps per second):</strong> The device stays silent and listens to objects that already make sound, such as vibrating machines, speech, or air leaks. It maps sound directions across the camera view at distances of 0.5–5 m.</li>
+        <li><strong>Active mode (14–20 kHz, 5 maps per second):</strong> A small speaker above the board sends out a brief 3 ms swept tone (a <em>chirp</em>). The 64 microphones record the returning echoes and build a 3D map of echo strength across both direction and distance (0.8–3 m).</li>
+      </ul>
+
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 1. End-to-End Signal and Data Flow</span>
+        </div>
+        <svg viewBox="0 0 760 156" width="100%" aria-label="End to end Echovision system diagram">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b586e"/>
+            </marker>
+          </defs>
+          <rect x="8" y="22" width="140" height="110" rx="10" fill="#fdf0e8" stroke="#e3a682"/>
+          <text x="78" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a84410">Acoustic Field</text>
+          <circle cx="54" cy="79" r="3.5" fill="#c95218"/>
+          <path d="M 64 68 Q 74 79 64 90 M 75 62 Q 89 79 75 96 M 86 56 Q 104 79 86 102" fill="none" stroke="#c95218" stroke-width="2" stroke-linecap="round"/>
+          <text x="78" y="120" text-anchor="middle" font-size="11" fill="#4b586e">Sources and echoes</text>
+
+          <line x1="148" y1="77" x2="178" y2="77" stroke="#4b586e" stroke-width="2" marker-end="url(#arr1)"/>
+
+          <rect x="182" y="22" width="164" height="110" rx="10" fill="#eaf2fb" stroke="#99c1eb"/>
+          <text x="264" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a5ca3">Sensor Array Board</text>
+          <text x="264" y="67" text-anchor="middle" font-size="11.5" fill="#161e2e">64 digital microphones</text>
+          <text x="264" y="86" text-anchor="middle" font-size="11.5" fill="#161e2e">Centre camera (Ø15 mm hole)</text>
+          <text x="264" y="105" text-anchor="middle" font-size="11.5" fill="#161e2e">Top speaker (active chirp)</text>
+
+          <line x1="346" y1="77" x2="376" y2="77" stroke="#4b586e" stroke-width="2" marker-end="url(#arr1)"/>
+
+          <rect x="380" y="22" width="194" height="110" rx="10" fill="#e6f6ef" stroke="#8ad0b0"/>
+          <text x="477" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#147a52">Processing Board (SoC)</text>
+          <rect x="392" y="55" width="80" height="64" rx="6" fill="#ffffff" stroke="#8ad0b0"/>
+          <text x="432" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#147a52">FPGA</text>
+          <text x="432" y="92" text-anchor="middle" font-size="10.5" fill="#4b586e">Filtering,</text>
+          <text x="432" y="106" text-anchor="middle" font-size="10.5" fill="#4b586e">beamforming</text>
+          <rect x="482" y="55" width="80" height="64" rx="6" fill="#ffffff" stroke="#99c1eb"/>
+          <text x="522" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1a5ca3">ARM CPU</text>
+          <text x="522" y="92" text-anchor="middle" font-size="10.5" fill="#4b586e">Video,</text>
+          <text x="522" y="106" text-anchor="middle" font-size="10.5" fill="#4b586e">overlay</text>
+
+          <line x1="574" y1="77" x2="604" y2="77" stroke="#4b586e" stroke-width="2" marker-end="url(#arr1)"/>
+
+          <rect x="608" y="22" width="144" height="110" rx="10" fill="#f1f5f9" stroke="#c0ccdc"/>
+          <text x="680" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#161e2e">HDMI Display</text>
+          <rect x="626" y="56" width="108" height="52" rx="6" fill="#1e293b"/>
+          <circle cx="674" cy="82" r="18" fill="#c95218" opacity="0.38"/>
+          <circle cx="674" cy="82" r="10" fill="#f59e0b" opacity="0.68"/>
+          <circle cx="674" cy="82" r="4" fill="#fef08a"/>
+          <text x="680" y="123" text-anchor="middle" font-size="11" fill="#4b586e">Live acoustic video</text>
+        </svg>
+        <div class="caption">
+          The rest of this guide follows this signal path from left to right: sound physics and array geometry (Part I), passive and active imaging with camera alignment (Part II), and digital microphones with FPGA and ARM hardware (Part III).
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="s2">
+      <h3><span class="sec-num">2.</span>Acoustic Waves, Propagation, and Decibels</h3>
+      <p>
+        A sound wave in air is a moving variation in air pressure <em>p</em>(<strong>r</strong>, <em>t</em>) around normal atmospheric pressure. When a vibrating surface pushes forward, it compresses the air next to it (higher pressure). When it pulls back, it stretches the air (lower pressure). Air molecules move back and forth along the same line that the wave travels — a <em>longitudinal wave</em>. This pressure wave travels outward at the <strong>speed of sound <em>c</em></strong>, about <strong>343 m/s</strong> in room air; Echovision's processing uses this fixed value.
+      </p>
+
+      <h4>Pure Waves: Amplitude, Frequency, Wavelength, and Phase</h4>
+      <p>
+        The simplest sound wave is a smooth, repeating wave called a <strong>sinusoidal wave</strong> (or pure tone). Four properties describe it completely:
+      </p>
+      <ul>
+        <li><strong>Amplitude (<em>A</em>):</strong> The peak pressure change above and below resting air pressure. Higher amplitude means louder sound.</li>
+        <li><strong>Frequency (<em>f</em>):</strong> The number of complete wave cycles per second, measured in <strong>hertz (Hz)</strong>. One kilohertz (1 kHz) equals 1,000 cycles per second, and human hearing covers roughly 20 Hz to 20 kHz. The time for one cycle is the <strong>period</strong> <em>T</em> = 1/<em>f</em>.</li>
+        <li><strong>Wavelength (<em>λ</em>):</strong> The physical distance in air between two neighbouring pressure peaks, given by <code>λ = c / f</code>. The <strong>wavenumber</strong> <code>k = 2π / λ</code> measures how many radians of wave cycle fit into one metre.</li>
+        <li><strong>Phase (<em>φ</em>):</strong> The position inside a wave's repeating cycle at a given moment, measured from 0° to 360° (or 0 to 2π radians). Two waves arriving <strong>in phase</strong> (0° difference) line up peak-to-peak and add together (<em>constructive interference</em>). Two equal waves arriving half a cycle apart (180°, or π radians <strong>out of phase</strong>) line up peak-to-trough and cancel each other (<em>destructive interference</em>). Controlling phase is the basis of every imaging method in this guide.</li>
+      </ul>
+      <p>
+        For a pure-tone point source radiating equally in all directions, the pressure at distance <em>r</em> and time <em>t</em> is:
+      </p>
+      <div class="eq">
+        <span class="math">p(r, t) = (A / r) · cos(2π f t − k r), &nbsp;&nbsp; λ = c / f, &nbsp;&nbsp; k = 2π / λ</span>
+        <span class="note">spherical harmonic wave</span>
+      </div>
+
+      <!-- NEW INTERACTIVE: WAVE BASICS & PHASE INTERFERENCE -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 2. Amplitude, Wavelength, Longitudinal Compression, and Phase Interference</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label for="w0-amp">Amplitude A</label>
+            <input id="w0-amp" type="range" min="0.3" max="1.0" step="0.1" value="0.8">
+            <span class="val-tag" id="w0-amp-val">0.8</span>
+          </div>
+          <div class="control-group">
+            <label for="w0-cyc">Cycles</label>
+            <input id="w0-cyc" type="range" min="1.5" max="4.5" step="0.5" value="2.5">
+            <span class="val-tag" id="w0-cyc-val">2.5</span>
+          </div>
+          <div class="control-group">
+            <label for="w0-ph">Phase shift φ</label>
+            <input id="w0-ph" type="range" min="0" max="360" step="15" value="0">
+            <span class="val-tag" id="w0-ph-val">0°</span>
+          </div>
+        </div>
+        <canvas id="w0-canvas" width="760" height="265"></canvas>
+        <div class="stats-row">
+          <div class="stat-chip">Interference type: <strong id="w0-type">Constructive (in phase)</strong></div>
+          <div class="stat-chip">Combined peak amplitude: <strong id="w0-sum">1.60 (2.0× single wave)</strong></div>
+        </div>
+        <div class="caption">
+          <strong>Top:</strong> Air molecule density for Wave 1 (dense bands are high-pressure crests; sparse bands are low-pressure troughs). <strong>Middle:</strong> Wave 1 (blue) with amplitude <em>A</em> and wavelength <em>λ</em>, plus an identical Wave 2 (amber) shifted by phase <em>φ</em>. <strong>Bottom:</strong> Their sum (green). Slide <strong>Phase shift φ</strong> to <strong>180°</strong> to watch the two waves cancel completely to zero.
+        </div>
+      </div>
+
+      <p>
+        Three physical effects follow directly from this equation:
+      </p>
+      <ul>
+        <li><strong>Wavelength sets spatial scale:</strong> Across Echovision's frequency band, wavelength changes by a factor of ten — from <strong>λ = 17.2 cm</strong> at 2 kHz down to <strong>λ = 1.72 cm</strong> at 20 kHz. An array's physical width is called its <strong>aperture</strong> (<em>D</em> = 200 mm). Because angular sharpness depends on how many wavelengths fit across the aperture, the same board behaves very differently at 2 kHz versus 20 kHz.</li>
+        <li><strong>1/r spreading and air absorption:</strong> Energy from a point source spreads over a sphere of area 4π<em>r</em>². Acoustic intensity (power per unit area, proportional to <em>p</em>²) therefore drops as 1/<em>r</em>², so pressure amplitude drops as <strong>1/<em>r</em></strong>. Air itself also absorbs sound through friction and heat exchange between molecules. This loss is tiny at 2 kHz over a few metres, but noticeable at 20 kHz.</li>
+        <li><strong>Wavefront curvature (near field versus far field):</strong> A <em>wavefront</em> is the surface connecting points of equal phase, such as a pressure crest. Close to a source, the spherical wavefront arriving at the 200 mm board is clearly curved. It travels an extra distance <code>Δr = √(r² + R²) − r ≈ R² / (2r)</code> to reach the outer edge (radius <em>R</em> = 100 mm) compared to the centre. At <em>r</em> = 0.5 m, Δ<em>r</em> ≈ 9.9 mm (28.9 µs, more than half a wavelength at 20 kHz). At <em>r</em> = 5 m, Δ<em>r</em> ≈ 1.0 mm (2.9 µs), so the wavefront across the board is nearly flat (<em>planar</em>).</li>
+      </ul>
+
+      <!-- NEW SVG: SPHERICAL 1/r SPREADING (3D CURVED SPHERICAL PATCHES) -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 3. Spherical Spreading: Why Power Drops as 1/r² and Pressure as 1/r</span>
+        </div>
+        <svg viewBox="0 0 760 205" width="100%" aria-label="3D spherical spreading from distance r to 2r">
+          <defs>
+            <radialGradient id="sphGrad" cx="35%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#f5f9ff"/>
+              <stop offset="100%" stop-color="#cfe2f7"/>
+            </radialGradient>
+          </defs>
+          <!-- Faint background concentric spherical shells centred at source (58, 102) -->
+          <path d="M 244 26 A 205 205 0 0 1 244 178" fill="none" stroke="#dce6f2" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="M 432 10 A 395 395 0 0 1 432 194" fill="none" stroke="#dce6f2" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+          <!-- Source -->
+          <circle cx="58" cy="102" r="7" fill="#c95218"/>
+          <text x="58" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c95218">Source</text>
+
+          <!-- 3D pyramid/cone rays to the 4 corners of the spherical patch at 2r -->
+          <line x1="65" y1="99" x2="436" y2="34" stroke="#99c1eb" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <line x1="65" y1="100" x2="496" y2="48" stroke="#99c1eb" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <line x1="65" y1="104" x2="436" y2="168" stroke="#99c1eb" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <line x1="65" y1="105" x2="496" y2="154" stroke="#99c1eb" stroke-width="1.4" stroke-dasharray="5 4"/>
+
+          <!-- 3D curved spherical patch at distance r (curved left/right meridians + curved top/bottom parallels) -->
+          <path d="M 246 68 Q 262 72 277 75 A 190 190 0 0 1 277 128 Q 262 132 246 136 A 190 190 0 0 0 246 68 Z" fill="url(#sphGrad)" stroke="#1a5ca3" stroke-width="2"/>
+          <text x="266" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#1a5ca3">Area A</text>
+          <text x="266" y="114" text-anchor="middle" font-size="10" fill="#4b586e">Power I</text>
+          <text x="262" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">Sphere r</text>
+          <text x="262" y="175" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#4b586e">pressure = p</text>
+
+          <!-- 3D curved spherical patch at distance 2r (2x2 curved spherical sub-patches = 4A) -->
+          <path d="M 436 34 Q 467 40 496 48 A 370 370 0 0 1 496 154 Q 467 162 436 168 A 370 370 0 0 0 436 34 Z" fill="url(#sphGrad)" stroke="#1a5ca3" stroke-width="2"/>
+          <!-- Curved vertical meridian splitting 2r patch into left & right halves -->
+          <path d="M 467 40 A 370 370 0 0 1 467 162" fill="none" stroke="#1a5ca3" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <!-- Curved horizontal parallel splitting 2r patch into top & bottom halves -->
+          <path d="M 449 101 Q 479 101 508 101" fill="none" stroke="#1a5ca3" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="459" y="76" text-anchor="middle" font-size="10" font-weight="600" fill="#1a5ca3">I/4</text>
+          <text x="489" y="80" text-anchor="middle" font-size="10" font-weight="600" fill="#1a5ca3">I/4</text>
+          <text x="459" y="132" text-anchor="middle" font-size="10" font-weight="600" fill="#1a5ca3">I/4</text>
+          <text x="489" y="128" text-anchor="middle" font-size="10" font-weight="600" fill="#1a5ca3">I/4</text>
+          <text x="470" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">Sphere 2r (Area 4A)</text>
+
+          <!-- Summary box on right -->
+          <rect x="556" y="44" width="194" height="110" rx="6" fill="#f6f8fa" stroke="#e1e6ee"/>
+          <text x="568" y="66" font-size="12" font-weight="700" fill="#161e2e">Doubling distance:</text>
+          <text x="568" y="87" font-size="11.5" fill="#4b586e">Spherical area grows 4×</text>
+          <text x="568" y="106" font-size="11.5" fill="#1a5ca3" font-weight="600">Power / area drops 4× (1/r²)</text>
+          <text x="568" y="125" font-size="11.5" fill="#147a52" font-weight="600">Pressure drops 2× (1/r)</text>
+          <text x="568" y="143" font-size="11" font-family="monospace" fill="#4b586e">Level change = −6 dB</text>
+        </svg>
+        <div class="caption">
+          The same slice of acoustic power passing through a curved patch of area <em>A</em> on a sphere of radius <em>r</em> spreads across four times the area (2 × 2) on a sphere of radius 2<em>r</em>. Since power scales with pressure squared, pressure amplitude drops by half (−6 dB) every time distance doubles.
+        </div>
+      </div>
+
+      <!-- WIDGET 1 -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 4. True-Scale Wavelength and Wavefront Curvature Across the 200 mm Board</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label for="w1-freq">Frequency f</label>
+            <input id="w1-freq" type="range" min="2" max="20" step="0.5" value="5">
+            <span class="val-tag" id="w1-freq-val">5.0 kHz</span>
+          </div>
+          <div class="control-group">
+            <label for="w1-dist">Source distance r</label>
+            <input id="w1-dist" type="range" min="0.5" max="4.0" step="0.1" value="0.9">
+            <span class="val-tag" id="w1-dist-val">0.9 m</span>
+          </div>
+        </div>
+        <canvas id="w1-canvas" width="760" height="275"></canvas>
+        <div class="stats-row">
+          <div class="stat-chip">Wavelength λ: <strong id="w1-lam">6.86 cm</strong></div>
+          <div class="stat-chip">Aperture D / λ: <strong id="w1-waves">2.9</strong></div>
+          <div class="stat-chip">Centre-to-edge Δr: <strong id="w1-dr">5.54 mm</strong></div>
+          <div class="stat-chip">Centre-to-edge Δt: <strong id="w1-curv">16.1 µs</strong></div>
+          <div class="stat-chip">Phase curvature: <strong id="w1-ph">29°</strong></div>
+        </div>
+        <div class="caption">
+          <strong>Left (A):</strong> Top-down cross-section showing wave propagation from left to right toward the 200 mm board (vertical blue bar on the right). The amber arc is the wavefront touching the board centre; the green dimension marks the extra path Δ<em>r</em> to the outer edge. <strong>Right (B):</strong> Exact number of wavelengths fitting across the 200 mm board aperture.
+        </div>
+      </div>
+
+      <h4>The Decibel (dB) Scale</h4>
+      <p>
+        Because acoustic pressures and powers span many orders of magnitude, ratios are expressed logarithmically in <strong>decibels</strong>. Since acoustic power is proportional to pressure squared (<em>P</em> ∝ <em>p</em>²), the factor is 10 for power ratios and 20 for pressure ratios:
+      </p>
+      <div class="eq">
+        <span class="math">ΔL = 10 · log₁₀(P / P₀) = 20 · log₁₀(p / p₀) &nbsp;[dB]</span>
+        <span class="note">reference p₀ = 20 micropascals (20 µPa)</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Level Change</th><th>Pressure Ratio (p / p₀)</th><th>Power Ratio (P / P₀)</th><th>Physical Context</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>+3 dB</strong></td><td>1.41× (√2)</td><td>2×</td><td>Doubling sound power (two equal independent sources)</td></tr>
+          <tr><td><strong>+6 dB</strong></td><td>2×</td><td>4×</td><td>Halving distance <em>r</em> (from 1/<em>r</em> pressure spreading)</td></tr>
+          <tr><td><strong>+18.1 dB</strong></td><td>8× (√64)</td><td>64×</td><td>64-fold power improvement (achieved by 64 microphones in Section 4)</td></tr>
+          <tr><td><strong>−12 dB</strong></td><td>0.25×</td><td>0.063× (1/16)</td><td>One-sixteenth of the power (a faint secondary ripple)</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Absolute sound pressure level (<strong>dB SPL</strong>) is measured relative to <em>p</em>₀ = 20 µPa (20 millionths of a pascal, the approximate threshold of human hearing at 1 kHz; atmospheric pressure is about 100,000 Pa). Quiet indoor rooms typically measure 30–40 dB SPL, whereas normal conversation at 1 m is approximately 60–70 dB SPL.
+      </p>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="s3">
+      <h3><span class="sec-num">3.</span>Estimating Direction from Arrival-Time Delay</h3>
+      <p>
+        To describe positions and directions in three dimensions, we define a coordinate system centred on the microphone board: the <strong><em>x</em>-axis</strong> points straight ahead into the room (the board <em>normal</em>), the <strong><em>y</em>-axis</strong> runs horizontally across the board (left–right), and the <strong><em>z</em>-axis</strong> runs vertically (up–down). Every microphone lies in the flat plane <em>x</em> = 0 at a known coordinate vector <strong>r</strong><sub><em>m</em></sub> = (0, <em>y<sub>m</sub></em>, <em>z<sub>m</sub></em>).
+      </p>
+      <p>
+        A distant sound direction is written as a <strong>unit direction vector</strong> <strong>û</strong> = (<em>u<sub>x</sub></em>, <em>u<sub>y</sub></em>, <em>u<sub>z</sub></em>) of length 1 pointing from the board toward the source. Suppose a flat wavefront arrives at horizontal angle <em>θ</em> from the board normal. Right-triangle geometry shows that it travels an extra distance <code>d · sin θ</code> to reach the farther of two microphones spaced by <em>d</em>. In three dimensions, the <strong>dot product</strong> <code>r_m · û = y_m u_y + z_m u_z</code> projects each microphone's position onto the source direction. Dividing by <em>c</em> gives the arrival time <em>τ<sub>m</sub></em> at microphone <em>m</em> relative to the board centre:
+      </p>
+      <div class="eq">
+        <span class="math">Δt = (d · sin θ) / c &nbsp;&nbsp;&nbsp;&nbsp; (general 3D: τ_m(û) = −(r_m · û) / c)</span>
+        <span class="note">negative sign: a microphone closer to the source receives the wave earlier</span>
+      </div>
+
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 5. Arrival-Time Geometry and 1D Spatial Ambiguity</span>
+        </div>
+        <svg viewBox="0 0 760 228" width="100%" aria-label="Two microphone TDOA geometry and 3D ambiguity cone">
+          <defs>
+            <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c95218"/>
+            </marker>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5ca3"/>
+            </marker>
+          </defs>
+          <!-- Left panel: TDOA with explicit normal and angle theta -->
+          <rect x="6" y="8" width="386" height="212" rx="10" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="20" y="29" font-size="12.5" font-weight="700" fill="#1a5ca3">A. Plane-wave path difference (angle θ from normal)</text>
+
+          <!-- Board normal (0 deg) -->
+          <line x1="205" y1="42" x2="205" y2="174" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="210" y="52" font-size="10.5" fill="#64748b">Normal (θ = 0°)</text>
+
+          <!-- Wavefronts perpendicular to ray from +32 deg -->
+          <g stroke="#99c1eb" stroke-width="1.6" stroke-dasharray="5 4">
+            <line x1="126" y1="44" x2="296" y2="146"/>
+            <line x1="158" y1="30" x2="328" y2="132"/>
+          </g>
+          <!-- Incoming ray -->
+          <line x1="268" y1="68" x2="205" y2="174" stroke="#c95218" stroke-width="2" marker-end="url(#arr-o)"/>
+          <!-- Angle arc between normal and ray -->
+          <path d="M 205 124 A 50 50 0 0 1 231 131" fill="none" stroke="#c95218" stroke-width="1.8"/>
+          <text x="220" y="117" font-size="12" font-weight="700" fill="#c95218">θ</text>
+          <text x="274" y="66" font-size="11" font-weight="600" fill="#c95218">Incoming wave û</text>
+
+          <!-- Baseline & Mics -->
+          <line x1="90" y1="174" x2="325" y2="174" stroke="#161e2e" stroke-width="2.5"/>
+          <circle cx="122" cy="174" r="5.5" fill="#1a5ca3"/>
+          <circle cx="288" cy="174" r="5.5" fill="#1a5ca3"/>
+          <text x="122" y="196" text-anchor="middle" font-size="11" font-weight="600">Mic 1 (arrives later)</text>
+          <text x="288" y="196" text-anchor="middle" font-size="11" font-weight="600">Mic 2 (arrives first)</text>
+          <text x="205" y="210" text-anchor="middle" font-size="11" font-family="monospace" fill="#4b586e">spacing d</text>
+
+          <!-- Extra path leg from wavefront touching Mic 2 to Mic 1 -->
+          <line x1="288" y1="174" x2="165" y2="101" stroke="#1a5ca3" stroke-width="1.5"/>
+          <line x1="122" y1="174" x2="165" y2="101" stroke="#147a52" stroke-width="2.8"/>
+          <!-- Right angle square at (165,101) -->
+          <path d="M 173 106 L 168 114 L 160 109" fill="none" stroke="#147a52" stroke-width="1.4"/>
+          <text x="58" y="130" font-size="11.5" font-weight="700" fill="#147a52">Extra path</text>
+          <text x="58" y="145" font-size="11.5" font-family="monospace" font-weight="700" fill="#147a52">Δr = d·sin θ</text>
+
+          <!-- Right panel: 3D Cone of ambiguity -->
+          <rect x="404" y="8" width="350" height="212" rx="10" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="418" y="29" font-size="12.5" font-weight="700" fill="#1a5ca3">B. Why 1D spacing leaves a 3D cone of ambiguity</text>
+          <line x1="435" y1="120" x2="620" y2="120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <ellipse cx="566" cy="120" rx="22" ry="56" fill="#eaf2fb" stroke="#1a5ca3" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <line x1="498" y1="120" x2="566" y2="64" stroke="#1a5ca3" stroke-width="1.4"/>
+          <line x1="498" y1="120" x2="566" y2="176" stroke="#1a5ca3" stroke-width="1.4"/>
+          <line x1="452" y1="120" x2="532" y2="120" stroke="#161e2e" stroke-width="2.5"/>
+          <circle cx="464" cy="120" r="5" fill="#1a5ca3"/>
+          <circle cx="520" cy="120" r="5" fill="#1a5ca3"/>
+          <text x="492" y="140" text-anchor="middle" font-size="10.5" fill="#4b586e">1D pair (y-axis)</text>
+          <text x="666" y="96" text-anchor="middle" font-size="11.5" fill="#161e2e">Constant y-projection</text>
+          <text x="666" y="112" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="700" fill="#c95218">u_y = sin θ</text>
+          <text x="666" y="132" text-anchor="middle" font-size="11" fill="#4b586e">Cannot distinguish</text>
+          <text x="666" y="146" text-anchor="middle" font-size="11" fill="#4b586e">elevation or front and back</text>
+        </svg>
+        <div class="caption">
+          A 1D pair of microphones constrains only one component of the direction vector (<em>u<sub>y</sub></em>), leaving a full 3D cone of directions with the identical delay Δ<em>t</em>.
+        </div>
+      </div>
+
+      <p>
+        Placing microphones across a <strong>2D plane</strong> (using both <em>y</em> and <em>z</em> coordinates on the board, with <em>x</em> = 0) measures both <em>u<sub>y</sub></em> and <em>u<sub>z</sub></em> at once. This fixes both azimuth (left–right angle) and elevation (up–down angle) for any source in front of the board (<em>u<sub>x</sub></em> &gt; 0). Because every microphone sits at <em>x</em> = 0, flipping the sign of <em>u<sub>x</sub></em> leaves <code>r_m · û</code> unchanged. A flat board therefore has geometric front–back symmetry, discussed in Section 10.
+      </p>
+
+      <!-- NEW SVG: 3D BOARD COORDINATES & FRONT-BACK SYMMETRY -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 6. 3D Board Coordinates, Azimuth and Elevation, and Front–Back Symmetry</span>
+        </div>
+        <svg viewBox="0 0 760 220" width="100%" aria-label="3D coordinate system of the microphone board">
+          <defs>
+            <marker id="arr-3d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b586e"/>
+            </marker>
+            <marker id="arr-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c95218"/>
+            </marker>
+          </defs>
+          <!-- 200x200 board in perspective (x = 0 plane) -->
+          <polygon points="300,45 430,72 430,188 300,161" fill="#eaf2fb" stroke="#1a5ca3" stroke-width="2"/>
+          <circle cx="365" cy="116" r="7" fill="#1e293b"/>
+          <text x="365" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1a5ca3">200 × 200 mm board (x = 0 plane)</text>
+          <!-- Axes from origin (365, 116) -->
+          <!-- +z up -->
+          <line x1="365" y1="116" x2="365" y2="20" stroke="#4b586e" stroke-width="1.8" marker-end="url(#arr-3d)"/>
+          <text x="373" y="26" font-size="11.5" font-weight="700" fill="#161e2e">+z (up)</text>
+          <!-- +y right-down along board -->
+          <line x1="365" y1="116" x2="466" y2="137" stroke="#4b586e" stroke-width="1.8" marker-end="url(#arr-3d)"/>
+          <text x="472" y="143" font-size="11.5" font-weight="700" fill="#161e2e">+y (horizontal)</text>
+          <!-- +x forward (right-up/front) -->
+          <line x1="365" y1="116" x2="555" y2="80" stroke="#147a52" stroke-width="2" marker-end="url(#arr-3d)"/>
+          <text x="562" y="84" font-size="11.5" font-weight="700" fill="#147a52">+x (front normal)</text>
+          <!-- -x back -->
+          <line x1="365" y1="116" x2="175" y2="152" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-3d)"/>
+          <text x="115" y="160" font-size="11" fill="#64748b">−x (rear)</text>
+
+          <!-- Forward source vector û -->
+          <line x1="365" y1="116" x2="538" y2="38" stroke="#c95218" stroke-width="2.4" marker-end="url(#arr-u)"/>
+          <circle cx="542" cy="36" r="5" fill="#c95218"/>
+          <text x="554" y="31" font-size="11.5" font-weight="700" fill="#c95218">Front source û</text>
+          <text x="554" y="45" font-size="10.5" font-family="monospace" fill="#c95218">(+u_x, u_y, u_z)</text>
+          <text x="554" y="59" font-size="10.5" fill="#4b586e">Unique azimuth and elevation</text>
+
+          <!-- Mirror rear vector -->
+          <line x1="365" y1="116" x2="195" y2="74" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-3d)"/>
+          <circle cx="190" cy="73" r="4.5" fill="#64748b"/>
+          <text x="20" y="64" font-size="11.5" font-weight="600" fill="#4b586e">Mirror rear (−u_x, u_y, u_z)</text>
+          <text x="20" y="80" font-size="10.5" fill="#64748b">Identical delays r_m · û</text>
+        </svg>
+        <div class="caption">
+          With all 64 microphones in the plane <em>x</em> = 0, every direction in front of the board (<em>u<sub>x</sub></em> &gt; 0) has a unique arrival-time pattern across (<em>y</em>, <em>z</em>). A mirror direction behind the board (−<em>u<sub>x</sub></em>) produces the exact same dot product <code>r_m · û</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="s4">
+      <h3><span class="sec-num">4.</span>64-Microphone Delay-and-Sum Beamforming and Array Geometry</h3>
+      <p>
+        To measure how much sound arrives from a test direction <strong>û</strong>, <strong>delay-and-sum beamforming</strong> shifts each microphone recording <em>x<sub>m</sub></em>(<em>t</em>) in time to undo its arrival delay <em>τ<sub>m</sub></em>(<strong>û</strong>), then averages all <em>N</em> = 64 signals:
+      </p>
+      <div class="eq">
+        <span class="math">y(t; û) = (1 / N) · Σ<sub>m=1..N</sub> x<sub>m</sub>(t + τ<sub>m</sub>(û))</span>
+        <span class="note">since x<sub>m</sub>(t) = s(t − τ<sub>m</sub>), shifting by +τ<sub>m</sub> aligns all N signals to s(t)</span>
+      </div>
+
+      <!-- NEW SVG: DELAY-AND-SUM ON WAVEFORMS -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 7. How Delay-and-Sum Aligns Waveforms for the True Direction Versus a Wrong Direction</span>
+        </div>
+        <svg viewBox="0 0 760 225" width="100%" aria-label="Delay and sum alignment versus misalignment">
+          <!-- Panel A: True direction -->
+          <rect x="6" y="8" width="366" height="210" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="12" font-weight="700" fill="#147a52">A. Steered at true source (delays undo arrival offset)</text>
+          <!-- Alignment guide line -->
+          <line x1="210" y1="36" x2="210" y2="205" stroke="#147a52" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <!-- 4 aligned pulses -->
+          <text x="16" y="54" font-size="10.5" fill="#4b586e">Mic 1 (shifted)</text>
+          <path d="M 105 52 L 180 52 Q 195 52 200 42 Q 210 24 220 42 Q 225 52 240 52 L 355 52" fill="none" stroke="#1a5ca3" stroke-width="1.8"/>
+          <text x="16" y="84" font-size="10.5" fill="#4b586e">Mic 2 (shifted)</text>
+          <path d="M 105 82 L 180 82 Q 195 82 200 72 Q 210 54 220 72 Q 225 82 240 82 L 355 82" fill="none" stroke="#1a5ca3" stroke-width="1.8"/>
+          <text x="16" y="114" font-size="10.5" fill="#4b586e">Mic 3 (shifted)</text>
+          <path d="M 105 112 L 180 112 Q 195 112 200 102 Q 210 84 220 102 Q 225 112 240 112 L 355 112" fill="none" stroke="#1a5ca3" stroke-width="1.8"/>
+          <text x="16" y="144" font-size="10.5" fill="#4b586e">Mic 4 (shifted)</text>
+          <path d="M 105 142 L 180 142 Q 195 142 200 132 Q 210 114 220 132 Q 225 142 240 142 L 355 142" fill="none" stroke="#1a5ca3" stroke-width="1.8"/>
+          <line x1="16" y1="158" x2="356" y2="158" stroke="#e1e6ee" stroke-width="1"/>
+          <text x="16" y="192" font-size="11" font-weight="700" fill="#147a52">Average sum</text>
+          <path d="M 105 198 L 180 198 Q 195 198 200 184 Q 210 158 220 184 Q 225 198 240 198 L 355 198" fill="none" stroke="#147a52" stroke-width="2.6"/>
+          <text x="242" y="180" font-size="10.5" font-weight="700" fill="#147a52">Full peak (noise −18 dB)</text>
+
+          <!-- Panel B: Wrong direction -->
+          <rect x="388" y="8" width="366" height="210" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="400" y="27" font-size="12" font-weight="700" fill="#c95218">B. Steered at wrong angle (waveforms stay staggered)</text>
+          <text x="398" y="54" font-size="10.5" fill="#4b586e">Mic 1 (shifted)</text>
+          <path d="M 488 52 L 515 52 Q 528 52 533 42 Q 543 24 553 42 Q 558 52 572 52 L 738 52" fill="none" stroke="#c95218" stroke-width="1.7"/>
+          <text x="398" y="84" font-size="10.5" fill="#4b586e">Mic 2 (shifted)</text>
+          <path d="M 488 82 L 555 82 Q 568 82 573 72 Q 583 54 593 72 Q 598 82 612 82 L 738 82" fill="none" stroke="#c95218" stroke-width="1.7"/>
+          <text x="398" y="114" font-size="10.5" fill="#4b586e">Mic 3 (shifted)</text>
+          <path d="M 488 112 L 595 112 Q 608 112 613 102 Q 623 84 633 102 Q 638 112 652 112 L 738 112" fill="none" stroke="#c95218" stroke-width="1.7"/>
+          <text x="398" y="144" font-size="10.5" fill="#4b586e">Mic 4 (shifted)</text>
+          <path d="M 488 142 L 635 142 Q 648 142 653 132 Q 663 114 673 132 Q 678 142 692 142 L 738 142" fill="none" stroke="#c95218" stroke-width="1.7"/>
+          <line x1="398" y1="158" x2="738" y2="158" stroke="#e1e6ee" stroke-width="1"/>
+          <text x="398" y="192" font-size="11" font-weight="700" fill="#c95218">Average sum</text>
+          <path d="M 488 196 L 520 196 Q 543 188 565 196 Q 583 188 605 196 Q 623 188 645 196 Q 663 188 688 196 L 738 196" fill="none" stroke="#c95218" stroke-width="2.4"/>
+          <text x="530" y="180" font-size="10.5" font-weight="700" fill="#c95218">Weak, spread-out ripple</text>
+        </svg>
+        <div class="caption">
+          When the steering delays match the true source angle (A), all microphone waves line up and reinforce each other. For any wrong angle (B), the waves remain staggered in time and average down to a weak ripple.
+        </div>
+      </div>
+      <p>
+        Repeating this sum across a grid of test directions scans a focused beam across the camera view. Three physical rules govern how the array performs:
+      </p>
+      <ul>
+        <li><strong>Coherent signal versus random noise (+18.1 dB array gain):</strong> Waves that keep a fixed phase relationship are <em>coherent</em>; independent random fluctuations are <em>incoherent</em> (or <em>uncorrelated</em>). A wave from the steered direction <strong>û</strong> lines up coherently across all <em>N</em> microphones, so its summed amplitude grows by <em>N</em> and its power grows by <em>N</em>². Random electronic noise from each microphone adds in power rather than amplitude: its power grows only by <em>N</em>, so its average (root-mean-square) amplitude grows only by √<em>N</em>. The <strong>signal-to-noise ratio (SNR)</strong> — desired signal power divided by noise power — therefore improves by <em>N</em>²/<em>N</em> = <em>N</em>, or <code>10 log₁₀(64) = 18.1 dB</code>.</li>
+        <li><strong>Angular resolution (beamwidth ≈ λ / D):</strong> The width of the main peak is measured where power drops to half of its peak value (the <strong>−3 dB</strong> level). This width is called the <em>beamwidth</em>. When the steered angle moves away from the true source by Δ<em>θ</em> ≈ <em>λ/D</em> across a board of width <em>D</em>, the path difference across the board reaches one full wavelength (a 2π phase cycle). Opposite halves of the board then cancel each other out. A 200 mm board therefore gives a sharp 5° beam at 20 kHz (<em>λ</em> = 1.7 cm), but a wider 20° beam at 5 kHz (<em>λ</em> = 6.9 cm).</li>
+        <li><strong>Sidelobes and grating lobes (spatial aliasing):</strong> Because the board has a finite size, waves from other angles never cancel to exact zero. They leave small off-axis ripples called <em>sidelobes</em>. On a regular square grid with equal spacing <em>d</em>, a much worse problem called <em>spatial aliasing</em> occurs. Whenever an off-axis angle <em>θ</em> satisfies <code>d · (sin θ − sin θ₀) = n · λ</code> (for any nonzero integer <em>n</em>), every microphone shifts by an exact whole number of wavelengths. All 64 microphones then add in phase at the wrong angle, creating a full-strength false copy called a <em>grating lobe</em>. Avoiding grating lobes on a regular grid requires <em>d</em> &lt; <em>λ</em>/2 — only 8.6 mm at 20 kHz, far too small to cover a 200 mm board with 64 microphones.</li>
+      </ul>
+
+      <div class="callout echo">
+        <div class="callout-title">Why Echovision Uses Three Concentric Rings (9, 22, 33)</div>
+        Breaking regular grid spacing stops all 64 microphones from hitting whole-wavelength shifts at the same wrong angle. Placing the 64 microphones on <strong>three concentric rings of 9, 22, and 33</strong> (radii 15.4, 49.6, and 94.8 mm) removes high-frequency grating lobes while keeping the full 200 mm aperture, rotational symmetry, and clean circuit routing around the 15 mm centre camera hole.
+      </div>
+      <p>
+        Plotting the beamformer's output across all candidate angles for one distant sound source gives the array's directional sensitivity curve, called the <strong>array factor</strong> <em>A</em>(<em>θ</em>). Figure 8 plots this curve in decibels as <code>20 log₁₀|A(θ)|</code>, scaled so the main peak is at 0 dB.
+      </p>
+
+      <!-- WIDGET 2 -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 8. Far-Field Array Factor (Two Microphones, 8×8 Grid, and Three Concentric Rings)</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label>Array</label>
+            <div class="btn-group" id="w2-layout-btns">
+              <button data-val="2mic">2 Microphones (90 mm)</button>
+              <button data-val="grid">8×8 Regular Grid</button>
+              <button data-val="rings" class="active">3 Rings (9, 22, 33)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="w2-freq">Frequency f</label>
+            <input id="w2-freq" type="range" min="3" max="20" step="1" value="20">
+            <span class="val-tag" id="w2-freq-val">20 kHz</span>
+          </div>
+          <div class="control-group">
+            <label for="w2-ang">Source θ₀</label>
+            <input id="w2-ang" type="range" min="-35" max="35" step="1" value="0">
+            <span class="val-tag" id="w2-ang-val">0°</span>
+          </div>
+        </div>
+        <canvas id="w2-canvas" width="760" height="295"></canvas>
+        <div class="stats-row">
+          <div class="stat-chip">−3 dB beamwidth: <strong id="w2-bw">—</strong></div>
+          <div class="stat-chip">Worst unwanted peak: <strong id="w2-sl">—</strong></div>
+          <div class="stat-chip">Aperture D / λ: <strong id="w2-dl">—</strong></div>
+        </div>
+        <div class="caption">
+          <strong>Left (A):</strong> Front view of the 200 × 200 mm PCB (<em>y</em> horizontal, <em>z</em> vertical; black centre circle indicates the Ø15 mm lens hole) with the orange marker indicating the horizontal source angle <em>θ</em>₀. <strong>Right (B):</strong> Exact normalized array response 20 log₁₀|<em>A</em>(<em>θ</em>)| across horizontal steering angle <em>θ</em> ∈ [−60°, +60°], showing the dashed −3 dB beamwidth threshold and a red marker on the strongest unwanted peak. Compare <strong>8×8 Regular Grid</strong> and <strong>3 Rings</strong> at 20 kHz to observe grating-lobe suppression directly.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PART II ================= -->
+    <div class="part-banner">
+      <span class="part-num">Part II</span>
+      <h2>Passive and Active Reconstruction with Camera Projection</h2>
+    </div>
+
+    <!-- SECTION 5 -->
+    <section id="s5">
+      <h3><span class="sec-num">5.</span>Passive Mode: Frequency-Domain Beamforming</h3>
+      <p>
+        In passive mode, source onset times and distances are unknown. The array listens continuously in 100 ms blocks (10 maps per second) and computes the received acoustic power across approximately 1,000 steering directions covering the camera's field of view.
+      </p>
+
+      <h4>1. Optimal Single Focus Distance (0.91 m)</h4>
+      <p>
+        Because passive mode cannot measure distance <em>r</em> directly, it assumes one fixed focus distance <em>r</em><sub>focus</sub> in the near-field delay formula <code>τ_m(q) = (‖q − r_m‖ − ‖q‖) / c</code>. Here <code>‖a − b‖</code> is the straight-line distance between two points. For sources farther away than the board radius <em>R</em>, a standard geometric approximation shows that the extra centre-to-edge curvature delay depends linearly on inverse distance <strong>1/<em>r</em></strong>:
+      </p>
+      <div class="eq">
+        <span class="math">Δτ_curv ≈ (‖r_m‖² / 2c) · (1/r − 1/r_focus)</span>
+        <span class="note">curvature error is linear in 1/r</span>
+      </div>
+      <p>
+        To make the worst-case focus error equal at the near limit (0.5 m, or 2.0 m⁻¹) and the far limit (5.0 m, or 0.2 m⁻¹), Echovision sets 1/<em>r</em><sub>focus</sub> to their midpoint: <code>(2.0 + 0.2) / 2 = 1.1 m⁻¹</code>. This gives <strong><em>r</em><sub>focus</sub> = 0.91 m</strong>, with a balanced mismatch of ±0.9 m⁻¹ at both ends.
+      </p>
+
+      <!-- NEW SVG: 0.91 m OPTIMAL FOCUS ON 1/r SCALE -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 9. Why 0.91 m Is the Optimal Single Focus Distance (Linear Scale in 1/r)</span>
+        </div>
+        <svg viewBox="0 0 760 192" width="100%" aria-label="Optimal 0.91 m focus on inverse distance scale">
+          <!-- Panel A: Wavefront arcs at board -->
+          <rect x="6" y="8" width="290" height="176" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="12" font-weight="700" fill="#1a5ca3">A. Wavefront shape at board</text>
+          <rect x="242" y="44" width="7" height="114" fill="#1a5ca3"/>
+          <text x="245" y="172" text-anchor="middle" font-size="10.5" fill="#1a5ca3">Board</text>
+          <!-- 5.0 m nearly flat -->
+          <path d="M 237 44 Q 243 101 237 158" fill="none" stroke="#64748b" stroke-width="2"/>
+          <text x="152" y="60" font-size="10.5" fill="#64748b">5.0 m (nearly flat)</text>
+          <!-- 0.91 m focus (green) -->
+          <path d="M 218 44 Q 243 101 218 158" fill="none" stroke="#147a52" stroke-width="2.6"/>
+          <text x="92" y="104" font-size="11" font-weight="700" fill="#147a52">0.91 m focus (midpoint)</text>
+          <!-- 0.5 m strongly curved -->
+          <path d="M 196 44 Q 243 101 196 158" fill="none" stroke="#c95218" stroke-width="2"/>
+          <text x="86" y="150" font-size="10.5" fill="#c95218">0.5 m (strongly curved)</text>
+
+          <!-- Panel B: Linear 1/r axis -->
+          <rect x="310" y="8" width="444" height="176" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="324" y="27" font-size="12" font-weight="700" fill="#1a5ca3">B. Curvature scales with 1/r (m⁻¹)</text>
+          <line x1="350" y1="104" x2="718" y2="104" stroke="#4b586e" stroke-width="2"/>
+          <!-- 5.0 m = 0.2 m^-1 at x=370 -->
+          <circle cx="370" cy="104" r="5.5" fill="#64748b"/>
+          <text x="370" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4b586e">0.2 m⁻¹</text>
+          <text x="370" y="142" text-anchor="middle" font-size="10.5" fill="#64748b">(r = 5.0 m)</text>
+          <!-- 0.91 m = 1.1 m^-1 at x=534 (exact midpoint) -->
+          <circle cx="534" cy="104" r="6.5" fill="#147a52"/>
+          <text x="534" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#147a52">1.1 m⁻¹</text>
+          <text x="534" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#147a52">(r = 0.91 m)</text>
+          <!-- 0.5 m = 2.0 m^-1 at x=698 -->
+          <circle cx="698" cy="104" r="5.5" fill="#c95218"/>
+          <text x="698" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c95218">2.0 m⁻¹</text>
+          <text x="698" y="142" text-anchor="middle" font-size="10.5" fill="#c95218">(r = 0.5 m)</text>
+          <!-- Equal error brackets -->
+          <path d="M 370 84 L 370 76 L 530 76 L 530 84" fill="none" stroke="#1a5ca3" stroke-width="1.6"/>
+          <text x="450" y="69" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#1a5ca3">−0.9 m⁻¹</text>
+          <path d="M 538 84 L 538 76 L 698 76 L 698 84" fill="none" stroke="#1a5ca3" stroke-width="1.6"/>
+          <text x="618" y="69" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#1a5ca3">+0.9 m⁻¹</text>
+        </svg>
+        <div class="caption">
+          Wavefront curvature depends on 1/<em>r</em> rather than <em>r</em>. Focusing at 0.91 m (1.1 m⁻¹) places the array's assumed wavefront exactly halfway between 5.0 m (0.2 m⁻¹) and 0.5 m (2.0 m⁻¹), giving equal maximum error (±0.9 m⁻¹) at both ends.
+        </div>
+      </div>
+
+      <h4>2. From Time to Frequency: The Fourier Transform and Complex Numbers</h4>
+      <p>
+        Real sounds contain many frequencies at the same time (a <em>broadband</em> signal). Shifting a digital recording by a tiny fraction of a sample directly in time requires heavy interpolation filters — at 48 kHz, one sample lasts 20.8 µs, while arrival differences can be just a few microseconds.
+      </p>
+      <p>
+        A cleaner method uses <strong>Fourier's theorem</strong>: any finite sound recording can be written as a sum of pure sinusoidal waves at evenly spaced frequencies. The table of amplitudes and phases across frequency is the signal's <strong>spectrum</strong>. The <strong>Fast Fourier Transform (FFT)</strong> is the fast algorithm that computes this spectrum from digital samples.
+      </p>
+      <p>
+        In signal processing, each frequency's amplitude <em>A</em> and phase <em>φ</em> are stored together in one <strong>complex number</strong> <code>A · e^(jφ) = A cos(φ) + j A sin(φ)</code>, where <em>j</em> (the imaginary unit, <em>j</em>² = −1) marks a perpendicular axis. This makes time shifts simple: shifting a pure wave of frequency <em>f</em> in time by <em>τ</em> just rotates its phase by 2π<em>fτ</em> radians. That rotation is a single complex multiplication by <code>e^(+j 2π f τ)</code>. Reversing a complex number's phase angle from +<em>φ</em> to −<em>φ</em> gives its <strong>complex conjugate</strong> (written <em>S</em>*), which we use in Section 6.
+      </p>
+      <p>
+        Applying an FFT to each 100 ms microphone block turns delay-and-sum beamforming at each frequency bin <em>f<sub>k</sub></em> into a direct weighted sum:
+      </p>
+      <div class="eq">
+        <span class="math">B(f_k, q) = (1 / N) · Σ<sub>m=1..N</sub> X<sub>m</sub>(f_k) · e^(+j 2π f_k τ_m(q)), &nbsp;&nbsp; P(q) = Σ<sub>k ∈ [2, 20 kHz]</sub> |B(f_k, q)|²</span>
+        <span class="note">squared magnitudes summed across 1,801 frequency bins</span>
+      </div>
+      <p>
+        Squaring the magnitude |<em>B</em>(<em>f<sub>k</sub></em>, <strong>q</strong>)|² turns complex amplitude into positive sound power at frequency <em>f<sub>k</sub></em>. Adding this power across all 1,801 bins from 2 to 20 kHz totals the broadband energy coming from direction <strong>q</strong>. Because sidelobe ripples sit at different angles for different wavelengths, adding across frequency also smooths them out.
+      </p>
+
+      <!-- NEW SVG: FFT SPECTRUM & COMPLEX PLANE PHASE ROTATION -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 10. Fourier Transform (Time to Frequency) and Complex Phase Rotation</span>
+        </div>
+        <svg viewBox="0 0 760 220" width="100%" aria-label="FFT spectrum decomposition and complex plane phase rotation">
+          <defs>
+            <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5ca3"/>
+            </marker>
+            <marker id="arr-cg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#147a52"/>
+            </marker>
+            <marker id="arr-co" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c95218"/>
+            </marker>
+          </defs>
+          <!-- Panel A: Two pure waves -> Sum -> FFT Spectrum -->
+          <rect x="6" y="8" width="388" height="204" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="25" font-size="11.8" font-weight="700" fill="#1a5ca3">A. Sum of two waves and its Fourier magnitudes |X(f)|</text>
+          <!-- Wave 1: 4 kHz, amp 1.0 -->
+          <text x="18" y="40" font-size="9.8" font-weight="600" fill="#1a5ca3">4 kHz (amplitude 1.0)</text>
+          <line x1="18" y1="58" x2="168" y2="58" stroke="#eef1f6"/>
+          <polyline points="18.0,58.0 19.2,56.4 20.5,54.9 21.8,53.4 23.0,51.9 24.2,50.5 25.5,49.2 26.8,48.0 28.0,46.9 29.2,45.9 30.5,45.0 31.8,44.3 33.0,43.7 34.2,43.3 35.5,43.1 36.8,43.0 38.0,43.1 39.2,43.3 40.5,43.7 41.8,44.3 43.0,45.0 44.2,45.9 45.5,46.9 46.8,48.0 48.0,49.2 49.2,50.5 50.5,51.9 51.8,53.4 53.0,54.9 54.2,56.4 55.5,58.0 56.8,59.6 58.0,61.1 59.2,62.6 60.5,64.1 61.8,65.5 63.0,66.8 64.2,68.0 65.5,69.1 66.8,70.1 68.0,71.0 69.2,71.7 70.5,72.3 71.8,72.7 73.0,72.9 74.2,73.0 75.5,72.9 76.8,72.7 78.0,72.3 79.2,71.7 80.5,71.0 81.8,70.1 83.0,69.1 84.2,68.0 85.5,66.8 86.8,65.5 88.0,64.1 89.2,62.6 90.5,61.1 91.8,59.6 93.0,58.0 94.2,56.4 95.5,54.9 96.8,53.4 98.0,51.9 99.2,50.5 100.5,49.2 101.8,48.0 103.0,46.9 104.2,45.9 105.5,45.0 106.8,44.3 108.0,43.7 109.2,43.3 110.5,43.1 111.8,43.0 113.0,43.1 114.2,43.3 115.5,43.7 116.8,44.3 118.0,45.0 119.2,45.9 120.5,46.9 121.8,48.0 123.0,49.2 124.2,50.5 125.5,51.9 126.8,53.4 128.0,54.9 129.2,56.4 130.5,58.0 131.8,59.6 133.0,61.1 134.2,62.6 135.5,64.1 136.8,65.5 138.0,66.8 139.2,68.0 140.5,69.1 141.8,70.1 143.0,71.0 144.2,71.7 145.5,72.3 146.8,72.7 148.0,72.9 149.2,73.0 150.5,72.9 151.8,72.7 153.0,72.3 154.2,71.7 155.5,71.0 156.8,70.1 158.0,69.1 159.2,68.0 160.5,66.8 161.8,65.5 163.0,64.1 164.2,62.6 165.5,61.1 166.8,59.6 168.0,58.0" fill="none" stroke="#1a5ca3" stroke-width="1.6"/>
+          <!-- Wave 2: 12 kHz, amp 0.45 -->
+          <text x="18" y="88" font-size="9.8" font-weight="600" fill="#c95218">12 kHz (amplitude 0.45)</text>
+          <line x1="18" y1="104" x2="168" y2="104" stroke="#eef1f6"/>
+          <polyline points="18.0,104.0 19.2,101.9 20.5,100.0 21.8,98.5 23.0,97.6 24.2,97.2 25.5,97.6 26.8,98.5 28.0,100.0 29.2,101.9 30.5,104.0 31.8,106.1 33.0,108.0 34.2,109.5 35.5,110.4 36.8,110.8 38.0,110.4 39.2,109.5 40.5,108.0 41.8,106.1 43.0,104.0 44.2,101.9 45.5,100.0 46.8,98.5 48.0,97.6 49.2,97.2 50.5,97.6 51.8,98.5 53.0,100.0 54.2,101.9 55.5,104.0 56.8,106.1 58.0,108.0 59.2,109.5 60.5,110.4 61.8,110.8 63.0,110.4 64.2,109.5 65.5,108.0 66.8,106.1 68.0,104.0 69.2,101.9 70.5,100.0 71.8,98.5 73.0,97.6 74.2,97.2 75.5,97.6 76.8,98.5 78.0,100.0 79.2,101.9 80.5,104.0 81.8,106.1 83.0,108.0 84.2,109.5 85.5,110.4 86.8,110.8 88.0,110.4 89.2,109.5 90.5,108.0 91.8,106.1 93.0,104.0 94.2,101.9 95.5,100.0 96.8,98.5 98.0,97.6 99.2,97.2 100.5,97.6 101.8,98.5 103.0,100.0 104.2,101.9 105.5,104.0 106.8,106.1 108.0,108.0 109.2,109.5 110.5,110.4 111.8,110.8 113.0,110.4 114.2,109.5 115.5,108.0 116.8,106.1 118.0,104.0 119.2,101.9 120.5,100.0 121.8,98.5 123.0,97.6 124.2,97.2 125.5,97.6 126.8,98.5 128.0,100.0 129.2,101.9 130.5,104.0 131.8,106.1 133.0,108.0 134.2,109.5 135.5,110.4 136.8,110.8 138.0,110.4 139.2,109.5 140.5,108.0 141.8,106.1 143.0,104.0 144.2,101.9 145.5,100.0 146.8,98.5 148.0,97.6 149.2,97.2 150.5,97.6 151.8,98.5 153.0,100.0 154.2,101.9 155.5,104.0 156.8,106.1 158.0,108.0 159.2,109.5 160.5,110.4 161.8,110.8 163.0,110.4 164.2,109.5 165.5,108.0 166.8,106.1 168.0,104.0" fill="none" stroke="#c95218" stroke-width="1.5"/>
+          <!-- Combined sum -->
+          <text x="18" y="132" font-size="9.8" font-weight="700" fill="#161e2e">Combined recording (sum)</text>
+          <line x1="18" y1="158" x2="168" y2="158" stroke="#eef1f6"/>
+          <polyline points="18.0,158.0 19.2,154.3 20.5,150.9 21.8,147.9 23.0,145.5 24.2,143.8 25.5,142.8 26.8,142.5 28.0,142.9 29.2,143.8 30.5,145.0 31.8,146.4 33.0,147.7 34.2,148.8 35.5,149.5 36.8,149.8 38.0,149.5 39.2,148.8 40.5,147.7 41.8,146.4 43.0,145.0 44.2,143.8 45.5,142.9 46.8,142.5 48.0,142.8 49.2,143.8 50.5,145.5 51.8,147.9 53.0,150.9 54.2,154.3 55.5,158.0 56.8,161.7 58.0,165.1 59.2,168.1 60.5,170.5 61.8,172.2 63.0,173.2 64.2,173.5 65.5,173.1 66.8,172.2 68.0,171.0 69.2,169.6 70.5,168.3 71.8,167.2 73.0,166.5 74.2,166.2 75.5,166.5 76.8,167.2 78.0,168.3 79.2,169.6 80.5,171.0 81.8,172.2 83.0,173.1 84.2,173.5 85.5,173.2 86.8,172.2 88.0,170.5 89.2,168.1 90.5,165.1 91.8,161.7 93.0,158.0 94.2,154.3 95.5,150.9 96.8,147.9 98.0,145.5 99.2,143.8 100.5,142.8 101.8,142.5 103.0,142.9 104.2,143.8 105.5,145.0 106.8,146.4 108.0,147.7 109.2,148.8 110.5,149.5 111.8,149.8 113.0,149.5 114.2,148.8 115.5,147.7 116.8,146.4 118.0,145.0 119.2,143.8 120.5,142.9 121.8,142.5 123.0,142.8 124.2,143.8 125.5,145.5 126.8,147.9 128.0,150.9 129.2,154.3 130.5,158.0 131.8,161.7 133.0,165.1 134.2,168.1 135.5,170.5 136.8,172.2 138.0,173.2 139.2,173.5 140.5,173.1 141.8,172.2 143.0,171.0 144.2,169.6 145.5,168.3 146.8,167.2 148.0,166.5 149.2,166.2 150.5,166.5 151.8,167.2 153.0,168.3 154.2,169.6 155.5,171.0 156.8,172.2 158.0,173.1 159.2,173.5 160.5,173.2 161.8,172.2 163.0,170.5 164.2,168.1 165.5,165.1 166.8,161.7 168.0,158.0" fill="none" stroke="#161e2e" stroke-width="1.9"/>
+
+          <!-- FFT arrow from sum to spectrum -->
+          <line x1="176" y1="154" x2="212" y2="154" stroke="#1a5ca3" stroke-width="2" marker-end="url(#arr-c)"/>
+          <text x="194" y="145" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a5ca3">FFT</text>
+
+          <!-- Spectrum bars (exact 1.0 : 0.45 heights -> 80 px : 36 px) -->
+          <text x="230" y="48" font-size="10.5" font-weight="600" fill="#4b586e">Fourier magnitudes |X(f)|</text>
+          <line x1="230" y1="162" x2="378" y2="162" stroke="#4b586e" stroke-width="1.4"/>
+          <line x1="230" y1="64" x2="230" y2="162" stroke="#4b586e" stroke-width="1.4"/>
+          <text x="225" y="86" text-anchor="end" font-size="9.5" font-family="monospace" fill="#64748b">1.0</text>
+          <text x="225" y="130" text-anchor="end" font-size="9.5" font-family="monospace" fill="#64748b">0.45</text>
+          <line x1="230" y1="82" x2="372" y2="82" stroke="#eef1f6" stroke-dasharray="3 3"/>
+          <line x1="230" y1="126" x2="372" y2="126" stroke="#eef1f6" stroke-dasharray="3 3"/>
+          <!-- Bar at 4 kHz (height 80 -> y=82) -->
+          <rect x="256" y="82" width="16" height="80" fill="#1a5ca3"/>
+          <text x="264" y="177" text-anchor="middle" font-size="10" font-family="monospace" fill="#1a5ca3">4 kHz</text>
+          <!-- Bar at 12 kHz (height 36 -> y=126) -->
+          <rect x="320" y="126" width="16" height="36" fill="#c95218"/>
+          <text x="328" y="177" text-anchor="middle" font-size="10" font-family="monospace" fill="#c95218">12 kHz</text>
+          <text x="304" y="196" text-anchor="middle" font-size="10" fill="#4b586e">Each bin recovers exact height</text>
+
+          <!-- Panel B: Complex plane -->
+          <rect x="406" y="8" width="348" height="204" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="418" y="27" font-size="12" font-weight="700" fill="#1a5ca3">B. Complex number A·e^(jφ): rotation = time shift</text>
+          <!-- Axes centred at (532, 118) -->
+          <line x1="432" y1="118" x2="640" y2="118" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="532" y1="42" x2="532" y2="196" stroke="#94a3b8" stroke-width="1.2"/>
+          <text x="644" y="122" font-size="10.5" fill="#4b586e">Real</text>
+          <text x="524" y="50" text-anchor="end" font-size="10.5" fill="#4b586e">Imag (j)</text>
+          <!-- Circle of radius 66 -->
+          <circle cx="532" cy="118" r="64" fill="none" stroke="#e1e6ee" stroke-dasharray="4 3"/>
+          <!-- Original vector at +28 deg -->
+          <line x1="532" y1="118" x2="588" y2="88" stroke="#1a5ca3" stroke-width="2.4" marker-end="url(#arr-c)"/>
+          <text x="594" y="86" font-size="11" font-weight="700" fill="#1a5ca3">S = A·e^(jφ)</text>
+          <!-- Rotated vector (+75 deg, time shift) -->
+          <line x1="532" y1="118" x2="549" y2="56" stroke="#147a52" stroke-width="2.2" marker-end="url(#arr-cg)"/>
+          <path d="M 564 101 A 36 36 0 0 0 542 84" fill="none" stroke="#147a52" stroke-width="1.6"/>
+          <text x="556" y="54" font-size="10.8" font-weight="700" fill="#147a52">Shifted (+2πfτ)</text>
+          <!-- Conjugate vector (-28 deg) -->
+          <line x1="532" y1="118" x2="588" y2="148" stroke="#c95218" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-co)"/>
+          <text x="594" y="156" font-size="11" font-weight="700" fill="#c95218">S* = A·e^(−jφ)</text>
+          <text x="594" y="170" font-size="10" fill="#4b586e">(conjugate)</text>
+        </svg>
+        <div class="caption">
+          <strong>Left (A):</strong> The FFT separates a mixed time recording into individual frequency bins. <strong>Right (B):</strong> Each bin is a complex vector of length <em>A</em> at angle <em>φ</em>. Time-shifting a pure frequency simply rotates its vector by +2π<em>fτ</em>; taking the complex conjugate <em>S</em>* reflects it to −<em>φ</em>.
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Passive Mode (Listening)</th><th>Active Mode (Echolocation)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Known quantities</strong></td><td>Microphone positions only (unknown onset time and range)</td><td>Exact transmit waveform and start time <em>t</em> = 0</td></tr>
+          <tr><td><strong>Processing domain</strong></td><td>Frequency domain (FFT with complex phase steering)</td><td>Time domain (matched filter with exact round-trip lookup)</td></tr>
+          <tr><td><strong>Band and frame rate</strong></td><td>2–20 kHz, 100 ms window, yielding 10 maps per second</td><td>14–20 kHz, 3 ms chirp, yielding 5 maps per second</td></tr>
+          <tr><td><strong>Geometric focus</strong></td><td>Fixed 0.91 m spherical curvature</td><td>Exact 3D voxel <strong>q</strong> (azimuth, elevation, and range)</td></tr>
+          <tr><td><strong>Output</strong></td><td>2D directional power map (azimuth and elevation)</td><td>3D echo-strength volume (0.8–3 m)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="s6">
+      <h3><span class="sec-num">6.</span>Active Mode: Chirp Pulse Compression and 3D Ranging</h3>
+      <p>
+        To detect objects that make no sound of their own, Echovision sends out a known sound wave from a small high-frequency speaker (a <em>dome tweeter</em>) mounted above the top edge of the board. Mounting it above the centre preserves left–right symmetry and uses no microphone area. The array then records the returning echoes and maps them across both angle and distance.
+      </p>
+
+      <h4>1. Why a Linear Chirp? (Energy Versus Range Resolution)</h4>
+      <p>
+        Active ranging faces two opposing goals:
+      </p>
+      <ul>
+        <li><strong>Fine distance resolution</strong> requires a short pulse duration <em>Δt</em>, because round-trip distance resolution is <code>Δr = c · Δt / 2</code>. Resolving about 3 cm requires <em>Δt</em> ≈ 0.17 ms.</li>
+        <li><strong>High echo SNR</strong> requires enough total sound energy in the pulse. At the same time, peak loudness must stay safe and quiet: Echovision limits the tweeter to <strong>70 dB SPL at 1 m</strong>, well within international public exposure limits (ICNIRP and Health Canada, where the time-averaged 20 kHz level is 47.4 dB SPL against a 70 dB limit).</li>
+      </ul>
+      <p>
+        A <strong>linear frequency-modulated chirp</strong> separates total energy from distance resolution. Echovision sends a <strong><em>T</em> = 3 ms</strong> tone whose frequency rises steadily from <strong>14 kHz to 20 kHz</strong>, giving a <strong>bandwidth</strong> (total frequency width) of <strong><em>B</em> = 6 kHz</strong>.
+      </p>
+      <p>
+        At the receiver, each microphone recording passes through a <strong>matched filter</strong>. Conceptually, matched filtering slides a stored copy of the sent chirp across the noisy recording step by step, multiplying matching points and adding them up (<em>cross-correlation</em>). At wrong delays, positive and negative cycles cancel out. At the true echo arrival time <em>t</em><sub>echo</sub>, every peak meets a peak and every trough meets a trough.
+      </p>
+      <p>
+        In hardware, this cross-correlation is computed rapidly in the frequency domain by multiplying the signal's FFT spectrum by the complex conjugate <em>S</em>*(<em>f</em>) of the chirp's spectrum. Reversing the chirp's phase at every frequency lines up all frequencies at <em>t</em><sub>echo</sub>. The entire 3 ms echo compresses into one narrow central peak with small fading ripples on each side (a <code>sinc</code> shape of width 1/<em>B</em>). A wider bandwidth <em>B</em> produces a sharper peak:
+      </p>
+      <div class="eq">
+        <span class="math">Δr ≈ c / (2B) ≈ 2.9 cm, &nbsp;&nbsp;&nbsp;&nbsp; SNR gain = 10 · log₁₀(B · T) ≈ +12.6 dB</span>
+        <span class="note">total active gain: 12.6 dB (chirp) + 18.1 dB (64 mics) = 30.7 dB</span>
+      </div>
+
+      <!-- WIDGET 3 -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 11. Matched-Filter Pulse Compression and Direct-Blast Gating</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label>Transmitted signal</label>
+            <div class="btn-group" id="w3-mode-btns">
+              <button data-val="click">0.17 ms Click (same peak)</button>
+              <button data-val="chirp" class="active-amber">3 ms Chirp (14–20 kHz)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="w3-dist">Target range r</label>
+            <input id="w3-dist" type="range" min="0.8" max="3.0" step="0.1" value="1.8">
+            <span class="val-tag" id="w3-dist-val">1.8 m</span>
+          </div>
+          <div class="control-group">
+            <label for="w3-noise">Noise level</label>
+            <input id="w3-noise" type="range" min="0" max="100" step="5" value="60">
+            <span class="val-tag" id="w3-noise-val">60%</span>
+          </div>
+        </div>
+        <canvas id="w3-canvas" width="760" height="320"></canvas>
+        <div class="stats-row">
+          <div class="stat-chip">Round-trip echo t: <strong id="w3-time">10.5 ms</strong></div>
+          <div class="stat-chip">Direct-sound gate: <strong>3.9 ms</strong></div>
+          <div class="stat-chip">Nearest echo in air (0.8 m): <strong>4.60 ms</strong></div>
+          <div class="stat-chip">Pulse width c/(2B): <strong>2.9 cm</strong></div>
+        </div>
+        <div class="caption">
+          <strong>Top (A):</strong> Single-microphone time-domain recording (ms) showing the strong direct blast from the tweeter (0–3.7 ms, muted by the 3.9 ms gate) and the faint echo at <em>t</em> = 2<em>r/c</em> (orange box). <strong>Bottom (B):</strong> Normalized matched-filter envelope plotted against range (m). At high noise, the short click vanishes while the 3 ms chirp compresses its 18× higher energy into a sharp 2.9 cm peak.
+        </div>
+      </div>
+
+      <h4>2. Baseband Envelope, Interpolation, and 3D Time-Domain Beamforming</h4>
+      <p>
+        For each 3D grid point (or <em>voxel</em>) <strong>q</strong> in the active volume, the exact two-leg acoustic travel time from the speaker <strong>t</strong> to <strong>q</strong> and back to microphone <strong>r</strong><sub><em>m</em></sub> is:
+      </p>
+      <div class="eq">
+        <span class="math">t_m(q) = ( ‖q − t‖ + ‖q − r_m‖ ) / c</span>
+        <span class="note">exact transmitter-to-object-to-microphone echo arrival time</span>
+      </div>
+      <p>
+        The matched filter outputs one sample every 20.8 µs (at 48 kHz), so <em>t<sub>m</sub></em>(<strong>q</strong>) almost always falls <em>between</em> two recorded samples. Estimating a value between samples by drawing a straight line between two neighbours is called <strong>linear interpolation</strong>. Doing this directly on a real 14–20 kHz echo gives large errors because the fast 17 kHz oscillation inside the pulse (the <strong>carrier</strong>) changes sign every 29 µs. Echovision separates the slow outer shape (the <strong>envelope</strong>) from the fast carrier in three steps:
+      </p>
+      <ol>
+        <li><strong>Analytic envelope and baseband shift:</strong> Keeping only the positive frequencies of the matched-filter FFT turns the real oscillating echo into a complex signal (the <em>analytic signal</em>). Its magnitude traces the smooth outer envelope without sign flips. Multiplying by <code>e^(−j 2π f₀ t)</code> (with centre frequency <em>f</em>₀ = 17 kHz) shifts the spectrum down so it sits around 0 Hz (<strong>baseband</strong>, from −3 kHz to +3 kHz), removing the fast 17 kHz carrier.</li>
+        <li><strong>Fourfold upsampling and linear interpolation:</strong> Adding zeros to the high-frequency end of the baseband FFT (<em>zero-padding</em>) before transforming back to time creates four times as many samples (192 kHz, one sample every 5.2 µs). This is called <strong>upsampling</strong>. Because the baseband envelope changes slowly across 5.2 µs steps, linear interpolation at <em>t<sub>m</sub></em>(<strong>q</strong>) is accurate.</li>
+        <li><strong>Carrier phase restoration and summation:</strong> Multiplying each interpolated value by <code>e^(+j 2π f₀ t_m(q))</code> puts the exact 17 kHz carrier phase back. All 64 microphones then add in phase at the true reflector position <strong>q</strong>.</li>
+      </ol>
+
+      <!-- NEW SVG: CARRIER VS ENVELOPE & BASEBAND INTERPOLATION -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 12. Why Linear Interpolation Needs Baseband Shifting and 4× Upsampling</span>
+        </div>
+        <svg viewBox="0 0 760 198" width="100%" aria-label="Fast 17 kHz carrier interpolation error versus smooth baseband envelope">
+          <!-- Panel A: Fast 17 kHz carrier at 48 kHz samples -->
+          <rect x="6" y="8" width="366" height="182" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="11.8" font-weight="700" fill="#c95218">A. Real 17 kHz carrier at 48 kHz samples</text>
+          <line x1="20" y1="108" x2="356" y2="108" stroke="#e1e6ee"/>
+          <!-- Smooth envelope outline (dashed) -->
+          <path d="M 24 108 Q 100 105 140 72 Q 188 38 236 72 Q 276 105 352 108" fill="none" stroke="#99c1eb" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <path d="M 24 108 Q 100 111 140 144 Q 188 178 236 144 Q 276 111 352 108" fill="none" stroke="#99c1eb" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <!-- Fast oscillating carrier -->
+          <path d="M 24 108 Q 48 100 60 114 Q 72 122 86 96 Q 100 84 114 130 Q 128 144 142 74 Q 156 54 170 160 Q 184 174 198 44 Q 212 58 226 154 Q 240 140 254 84 Q 268 92 282 126 Q 296 116 312 102 Q 330 106 352 108" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+          <!-- Sparse 48 kHz sample dots & bad straight line segments -->
+          <polyline points="50,104 92,90 134,132 176,162 218,62 260,86 302,110" fill="none" stroke="#c95218" stroke-width="2"/>
+          <circle cx="50" cy="104" r="3.5" fill="#c95218"/>
+          <circle cx="92" cy="90" r="3.5" fill="#c95218"/>
+          <circle cx="134" cy="132" r="3.5" fill="#c95218"/>
+          <circle cx="176" cy="162" r="3.5" fill="#c95218"/>
+          <circle cx="218" cy="62" r="3.5" fill="#c95218"/>
+          <circle cx="260" cy="86" r="3.5" fill="#c95218"/>
+          <circle cx="302" cy="110" r="3.5" fill="#c95218"/>
+          <text x="188" y="180" text-anchor="middle" font-size="10.5" fill="#c95218">Straight lines between 48 kHz dots miss the fast carrier</text>
+
+          <!-- Panel B: Baseband smooth envelope at 192 kHz (4x) -->
+          <rect x="388" y="8" width="366" height="182" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="400" y="27" font-size="11.8" font-weight="700" fill="#147a52">B. Baseband envelope (4× upsampled to 192 kHz)</text>
+          <line x1="402" y1="156" x2="738" y2="156" stroke="#e1e6ee"/>
+          <!-- Smooth envelope -->
+          <path d="M 408 156 Q 484 152 524 106 Q 570 50 616 106 Q 656 152 732 156" fill="none" stroke="#147a52" stroke-width="2.2"/>
+          <!-- Dense 192 kHz sample dots -->
+          <g fill="#1a5ca3">
+            <circle cx="430" cy="154" r="2.8"/><circle cx="452" cy="150" r="2.8"/><circle cx="474" cy="142" r="2.8"/>
+            <circle cx="496" cy="128" r="2.8"/><circle cx="518" cy="110" r="2.8"/><circle cx="540" cy="88" r="2.8"/>
+            <circle cx="562" cy="76" r="2.8"/><circle cx="584" cy="80" r="2.8"/><circle cx="606" cy="96" r="2.8"/>
+            <circle cx="628" cy="118" r="2.8"/><circle cx="650" cy="136" r="2.8"/><circle cx="672" cy="148" r="2.8"/>
+            <circle cx="694" cy="153" r="2.8"/>
+          </g>
+          <text x="570" y="180" text-anchor="middle" font-size="10.5" fill="#147a52">Slow, smooth curve: linear interpolation is accurate</text>
+        </svg>
+        <div class="caption">
+          <strong>Left (A):</strong> On the raw 17 kHz echo, straight lines between 48 kHz samples distort the fast oscillation. <strong>Right (B):</strong> Shifting to baseband removes the 17 kHz oscillation and 4× upsampling places dense samples along the smooth envelope, making linear interpolation accurate before restoring carrier phase.
+        </div>
+      </div>
+
+      <h4>3. Direct-Sound Gating and Reflector Physics</h4>
+      <ul>
+        <li><strong>Direct-sound gating:</strong> Because the tweeter sits right above the array, its direct sound wave hits the microphones from 0.06 to 3.70 ms. Echovision turns off the speaker amplifier right after the 3 ms chirp and ignores samples before <strong>3.9 ms</strong> on the delay-compensated timeline (where the 0.8 m echo — 4.60 ms in air — starts at 4.4 ms after subtracting the 0.20 ms filter delay). This leaves a 0.5 ms safety margin for tweeter ringing.</li>
+        <li><strong>Rough versus flat reflectors:</strong> A small or rough object scatters echoes in all directions (<em>diffuse reflection</em>). Its pressure drops as 1/<em>r</em> on the way out and 1/<em>r</em> on the way back, giving <code>1 / (r_tx · r_rx) ≈ 1/r²</code> in pressure (1/<em>r</em>⁴ in power). A large flat wall acts like an acoustic mirror (<em>specular reflection</em>), as if the sound came from a mirror-image source behind the wall at total distance 2<em>r</em>. Its echo decays more gently as <code>1 / (2r)</code> when facing the board, but bounces away if the wall is tilted.</li>
+      </ul>
+
+      <!-- NEW SVG: TWO-LEG PATH & DIFFUSE VS SPECULAR REFLECTORS -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 13. Two-Leg Echo Path and Rough (Diffuse) Versus Flat Mirror (Specular) Reflectors</span>
+        </div>
+        <svg viewBox="0 0 760 205" width="100%" aria-label="Two-leg echo path and rough versus flat reflector physics">
+          <defs>
+            <marker id="arr-e1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c95218"/>
+            </marker>
+            <marker id="arr-e2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5ca3"/>
+            </marker>
+          </defs>
+          <!-- Panel A: Rough scatterer + two-leg path -->
+          <rect x="6" y="8" width="366" height="190" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="11.8" font-weight="700" fill="#1a5ca3">A. Rough object: two-leg path and spherical scatter (1/r²)</text>
+          <!-- Board + tweeter -->
+          <rect x="44" y="72" width="8" height="90" fill="#147a52"/>
+          <rect x="40" y="54" width="16" height="12" rx="2" fill="#c95218"/>
+          <text x="48" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#c95218">t (tweeter)</text>
+          <circle cx="48" cy="134" r="4" fill="#1a5ca3"/>
+          <text x="48" y="176" text-anchor="middle" font-size="10" fill="#1a5ca3">r_m (mic)</text>
+          <!-- Rough object q -->
+          <circle cx="272" cy="106" r="11" fill="#475569"/>
+          <text x="272" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#161e2e">Object q</text>
+          <!-- Outgoing ray -->
+          <line x1="56" y1="60" x2="258" y2="102" stroke="#c95218" stroke-width="2" marker-end="url(#arr-e1)"/>
+          <text x="158" y="74" text-anchor="middle" font-size="10.5" fill="#c95218">‖q − t‖ (1/r)</text>
+          <!-- Return ray -->
+          <line x1="258" y1="109" x2="58" y2="133" stroke="#1a5ca3" stroke-width="2" marker-end="url(#arr-e2)"/>
+          <text x="158" y="138" text-anchor="middle" font-size="10.5" fill="#1a5ca3">‖q − r_m‖ (1/r)</text>
+          <!-- Scattered rings -->
+          <circle cx="272" cy="106" r="24" fill="none" stroke="#99c1eb" stroke-dasharray="4 3"/>
+          <circle cx="272" cy="106" r="40" fill="none" stroke="#99c1eb" stroke-dasharray="4 3"/>
+          <text x="272" y="170" text-anchor="middle" font-size="10.5" fill="#4b586e">Scatters in all directions</text>
+
+          <!-- Panel B: Flat mirror wall (facing vs tilted) -->
+          <rect x="388" y="8" width="366" height="190" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="400" y="27" font-size="11.8" font-weight="700" fill="#1a5ca3">B. Flat wall: acoustic mirror (1/(2r) facing)</text>
+          <!-- Board -->
+          <rect x="424" y="68" width="8" height="72" fill="#147a52"/>
+          <text x="428" y="155" text-anchor="middle" font-size="10" fill="#147a52">Board</text>
+          <!-- Facing wall -->
+          <line x1="582" y1="46" x2="582" y2="112" stroke="#161e2e" stroke-width="4"/>
+          <line x1="436" y1="74" x2="576" y2="74" stroke="#c95218" stroke-width="1.8" marker-end="url(#arr-e1)"/>
+          <line x1="576" y1="86" x2="438" y2="86" stroke="#1a5ca3" stroke-width="1.8" marker-end="url(#arr-e2)"/>
+          <!-- Mirror image -->
+          <line x1="586" y1="80" x2="720" y2="80" stroke="#94a3b8" stroke-dasharray="4 3"/>
+          <circle cx="724" cy="80" r="4" fill="#94a3b8"/>
+          <text x="655" y="71" text-anchor="middle" font-size="10" fill="#64748b">Mirror image (2r)</text>
+          <text x="510" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#147a52">Facing: strong echo</text>
+          <!-- Tilted wall -->
+          <line x1="564" y1="126" x2="606" y2="176" stroke="#161e2e" stroke-width="4"/>
+          <line x1="436" y1="146" x2="576" y2="146" stroke="#c95218" stroke-width="1.8" marker-end="url(#arr-e1)"/>
+          <line x1="580" y1="148" x2="536" y2="186" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-e2)"/>
+          <text x="668" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Tilted wall:</text>
+          <text x="668" y="168" text-anchor="middle" font-size="10" fill="#4b586e">echo bounces away</text>
+        </svg>
+        <div class="caption">
+          <strong>Left (A):</strong> Active beamforming sums each microphone at the exact two-leg travel time (from speaker to object to microphone); rough objects scatter sound spherically (1/<em>r</em>² pressure loss). <strong>Right (B):</strong> A flat wall behaves like a mirror — strong when facing the array (1/(2<em>r</em>) loss), but invisible if angled away.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="s7">
+      <h3><span class="sec-num">7.</span>Camera Projection, Parallax, and Video Overlay</h3>
+      <p>
+        A digital camera focuses light through a lens onto a flat grid of light-sensitive elements called <strong>pixels</strong> (1,280 columns by 720 rows in Echovision). The angular map span covering the camera view is its <strong>field of view (FOV)</strong> — 81.5° horizontally by 42.2° vertically. To place the sound map accurately onto the video, every acoustic direction <strong>û</strong> must match its exact pixel coordinate (<em>u</em>, <em>v</em>).
+      </p>
+      <p>
+        Two geometric effects cause the sound map and video image to misalign if left uncorrected:
+      </p>
+      <ul>
+        <li><strong>Parallax:</strong> When two sensors view the same object from slightly different positions, the object appears at different angles to each sensor, and this shift changes with distance. Echovision removes sideways parallax by placing the camera lens directly behind a <strong>Ø15 mm hole at the exact centre</strong> of the 200 × 200 mm PCB. Only a small front-to-back (axial) offset Δ<em>x</em> of a few millimetres remains.</li>
+        <li><strong>Lens distortion and mounting tilt:</strong> Wide-angle lenses bend straight lines outward near the edges of the frame (<em>radial barrel distortion</em>). Mechanical mounting also leaves small tilt angles.</li>
+      </ul>
+
+      <!-- NEW SVG: BARREL DISTORTION & OFF-CENTRE PARALLAX -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 14. Wide-Angle Barrel Distortion and Off-Centre Parallax</span>
+        </div>
+        <svg viewBox="0 0 760 185" width="100%" aria-label="Barrel distortion correction and parallax comparison">
+          <defs>
+            <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5ca3"/>
+            </marker>
+          </defs>
+          <!-- Panel A: Barrel distortion -->
+          <rect x="6" y="8" width="366" height="170" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="11.8" font-weight="700" fill="#1a5ca3">A. Wide-angle barrel distortion corrected by lookup table</text>
+          <!-- Curved barrel grid -->
+          <g fill="none" stroke="#c95218" stroke-width="1.5">
+            <path d="M 38 56 Q 92 42 146 56"/>
+            <path d="M 32 82 Q 92 74 152 82"/>
+            <path d="M 32 108 Q 92 116 152 108"/>
+            <path d="M 38 134 Q 92 148 146 134"/>
+            <path d="M 38 56 Q 24 95 38 134"/>
+            <path d="M 74 51 Q 66 95 74 139"/>
+            <path d="M 110 51 Q 118 95 110 139"/>
+            <path d="M 146 56 Q 160 95 146 134"/>
+          </g>
+          <text x="92" y="164" text-anchor="middle" font-size="10.5" fill="#c95218">Raw wide-angle image</text>
+          <line x1="168" y1="95" x2="212" y2="95" stroke="#1a5ca3" stroke-width="2" marker-end="url(#arr-p)"/>
+          <text x="190" y="86" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a5ca3">Table</text>
+          <!-- Straight corrected grid -->
+          <g fill="none" stroke="#147a52" stroke-width="1.5">
+            <rect x="234" y="54" width="108" height="82"/>
+            <line x1="270" y1="54" x2="270" y2="136"/><line x1="306" y1="54" x2="306" y2="136"/>
+            <line x1="234" y1="81" x2="342" y2="81"/><line x1="234" y1="109" x2="342" y2="109"/>
+          </g>
+          <text x="288" y="164" text-anchor="middle" font-size="10.5" fill="#147a52">True angles mapped</text>
+
+          <!-- Panel B: Sideways parallax -->
+          <rect x="388" y="8" width="366" height="170" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="400" y="27" font-size="11.8" font-weight="700" fill="#1a5ca3">B. Why off-centre mounting causes sideways parallax</text>
+          <!-- Board + offset camera -->
+          <rect x="424" y="64" width="8" height="76" fill="#147a52"/>
+          <circle cx="428" cy="102" r="4" fill="#147a52"/>
+          <rect x="420" y="140" width="16" height="12" rx="2" fill="#c95218"/>
+          <text x="428" y="166" text-anchor="middle" font-size="10" fill="#c95218" font-weight="600">Offset cam</text>
+          <!-- Near & far objects on board axis -->
+          <line x1="432" y1="102" x2="725" y2="102" stroke="#147a52" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <circle cx="535" cy="102" r="5" fill="#161e2e"/>
+          <text x="535" y="90" text-anchor="middle" font-size="10.5" fill="#161e2e">Near (0.5 m)</text>
+          <circle cx="695" cy="102" r="5" fill="#161e2e"/>
+          <text x="695" y="90" text-anchor="middle" font-size="10.5" fill="#161e2e">Far (5 m)</text>
+          <!-- Different angles from offset camera -->
+          <line x1="436" y1="146" x2="535" y2="102" stroke="#c95218" stroke-width="1.6"/>
+          <line x1="436" y1="146" x2="695" y2="102" stroke="#c95218" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="615" y="152" text-anchor="middle" font-size="10.5" fill="#c95218">Different angles for near and far</text>
+          <text x="615" y="166" text-anchor="middle" font-size="10" fill="#147a52">(Centre hole puts both on one axis)</text>
+        </svg>
+        <div class="caption">
+          <strong>Left (A):</strong> The 2 m checkerboard lookup table corrects wide-angle barrel distortion. <strong>Right (B):</strong> An off-centre camera sees near and far objects at different angles from the microphone array; mounting the lens through the centre hole eliminates sideways parallax.
+        </div>
+      </div>
+
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 15. Shared-Axis Centre-Hole Geometry and 2 m Calibration Plane</span>
+        </div>
+        <svg viewBox="0 0 760 198" width="100%" aria-label="Side view of camera and microphone board alignment">
+          <defs>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#147a52"/>
+            </marker>
+          </defs>
+          <!-- Optical/Array Axis -->
+          <line x1="40" y1="98" x2="720" y2="98" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="716" y="92" text-anchor="end" font-size="10.5" fill="#64748b">+x axis (normal)</text>
+
+          <!-- Board cross-section -->
+          <rect x="132" y="24" width="10" height="60" rx="2" fill="#147a52"/>
+          <rect x="132" y="112" width="10" height="60" rx="2" fill="#147a52"/>
+          <text x="137" y="187" text-anchor="middle" font-size="11.5" font-weight="700" fill="#147a52">200 mm Mic PCB (x = 0)</text>
+          <circle cx="132" cy="36" r="3" fill="#1a5ca3"/>
+          <circle cx="132" cy="60" r="3" fill="#1a5ca3"/>
+          <circle cx="132" cy="136" r="3" fill="#1a5ca3"/>
+          <circle cx="132" cy="160" r="3" fill="#1a5ca3"/>
+
+          <!-- Tweeter above board -->
+          <rect x="125" y="7" width="24" height="12" rx="2" fill="#c95218"/>
+          <text x="157" y="17" font-size="11" fill="#c95218" font-weight="600">Tweeter (z = +118 mm, outside board)</text>
+
+          <!-- Camera module behind centre hole -->
+          <rect x="74" y="80" width="46" height="36" rx="5" fill="#2c3a4f"/>
+          <rect x="120" y="87" width="16" height="22" rx="2" fill="#566376"/>
+          <text x="97" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#2c3a4f">Camera</text>
+          <text x="97" y="146" text-anchor="middle" font-size="10" fill="#4b586e">Ø15 mm hole</text>
+
+          <!-- Axial offset callout -->
+          <line x1="128" y1="68" x2="136" y2="68" stroke="#c95218" stroke-width="1.6"/>
+          <text x="106" y="64" font-size="10" font-family="monospace" fill="#c95218">Δx</text>
+
+          <!-- FOV Cone -->
+          <polygon points="136,98 710,26 710,170" fill="#eaf2fb" opacity="0.55"/>
+          <line x1="136" y1="98" x2="710" y2="26" stroke="#1a5ca3" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <line x1="136" y1="98" x2="710" y2="170" stroke="#1a5ca3" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+          <!-- Distance planes -->
+          <line x1="255" y1="81" x2="255" y2="115" stroke="#4b586e" stroke-width="1.5"/>
+          <text x="255" y="130" text-anchor="middle" font-size="11" fill="#4b586e">0.5 m</text>
+
+          <line x1="455" y1="56" x2="455" y2="140" stroke="#147a52" stroke-width="2.2"/>
+          <circle cx="455" cy="98" r="4" fill="#147a52"/>
+          <text x="455" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#147a52">2.0 m calibration plane</text>
+
+          <line x1="680" y1="30" x2="680" y2="166" stroke="#4b586e" stroke-width="1.5"/>
+          <text x="680" y="182" text-anchor="middle" font-size="11" fill="#4b586e">5.0 m</text>
+
+          <text x="562" y="47" font-size="11.5" font-weight="600" fill="#1a5ca3">FOV: 81.5° horiz. × 42.2° vert.</text>
+        </svg>
+        <div class="caption">
+          With the camera and array sharing the <em>x</em>-axis, residual angular parallax at angle <em>θ</em> and distance <em>r</em> relative to the 2 m calibration plane is only <code>Δθ ≈ Δx·sin(θ)·(1/r − 1/2)</code>, keeping worst-case overlay shift under 1% of the image width from 0.5 m to 5 m.
+        </div>
+      </div>
+
+      <p>
+        During a one-time calibration, a printed checkerboard of known square size is placed at <strong>2.0 m</strong>. Calibration software finds the sharp square corners in the image and measures the camera's focal length, optical centre, radial lens distortion, and mounting tilt. Rather than repeating these lens calculations 30 times per second during live operation, the system saves the result in a precomputed <strong>lookup table</strong> that pairs every camera pixel with its exact acoustic direction.
+      </p>
+    </section>
+
+    <!-- ================= PART III ================= -->
+    <div class="part-banner">
+      <span class="part-num">Part III</span>
+      <h2>Digital Capture, Decimation, and FPGA and ARM Execution</h2>
+    </div>
+
+    <!-- SECTION 8 -->
+    <section id="s8">
+      <h3><span class="sec-num">8.</span>64 MEMS Microphones, Sampling, and PDM-to-PCM Decimation</h3>
+      <p>
+        Air pressure changes continuously in both time and strength (an <strong>analog</strong> signal). Digital hardware, by contrast, stores discrete binary digits — <strong>bits</strong> (each <code>0</code> or <code>1</code>) — measured at fixed instants called <strong>samples</strong> (a <strong>digital</strong> signal).
+      </p>
+      <p>
+        Connecting 64 standard analog microphones would require 64 analog amplifiers, 64 analog filters, and 64 analog-to-digital converters. Instead, Echovision uses digital <strong>MEMS (Micro-Electro-Mechanical Systems)</strong> microphones. Each MEMS microphone is a tiny 3 × 4 mm silicon chip containing a microscopic pressure-sensitive diaphragm and digital readout circuits. All 64 microphones are soldered to the back of the rigid fibreglass <strong>printed circuit board (PCB)</strong> behind Ø0.8 mm drilled sound holes. This holds every microphone at exact positions while keeping the front face completely flat so no raised parts scatter high-frequency waves.
+      </p>
+
+      <h4>1. Sampling, Nyquist Limit, and Aliasing</h4>
+      <p>
+        Standard digital audio, called <strong>PCM (Pulse-Code Modulation)</strong>, stores sound as a sequence of multi-bit signed numbers taken at a fixed <strong>sample rate</strong> <em>f<sub>s</sub></em>. Echovision uses 16-bit integers (65,536 possible pressure levels) at <strong><em>f<sub>s</sub></em> = 48 kHz</strong>.
+      </p>
+      <p>
+        By the <strong>Nyquist–Shannon sampling theorem</strong>, a signal sampled at rate <em>f<sub>s</sub></em> can represent frequencies clearly only up to <em>f<sub>s</sub></em>/2 (the <em>Nyquist limit</em>). At 48 kHz, the Nyquist limit is 24 kHz, leaving a 4 kHz margin above Echovision's 20 kHz top frequency. Any ultrasonic sound above 24 kHz that is not filtered out before sampling appears as a false lower-frequency tone — an error called <strong>aliasing</strong>. Blocking aliasing is vital because MEMS diaphragms vibrate with extra mechanical sensitivity (<em>resonance</em>) near <strong>37 kHz</strong>.
+      </p>
+
+      <!-- NEW EXACT CANVAS: SAMPLING & ALIASING (37 kHz at 48 kHz -> 11 kHz) -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 16. Sampling and Aliasing: A 37 kHz Wave Sampled at 48 kHz Appears as a False 11 kHz Tone</span>
+        </div>
+        <canvas id="alias-canvas" width="760" height="175"></canvas>
+        <div class="caption">
+          Every red dot lies simultaneously on the true 37 kHz ultrasonic wave (grey) and on a completely false 11 kHz audible wave (amber, since 48 − 37 = 11 kHz). Without a steep digital filter removing frequencies above 24 kHz before downsampling to 48 kHz, ultrasonic noise folds directly into the audible band.
+        </div>
+      </div>
+
+      <h4>2. 1-Bit PDM, Noise Shaping, and Shared Clocking</h4>
+      <p>
+        Putting a full 16-bit converter inside every tiny microphone is bulky and uses too much power. Instead, each MEMS sensor uses a simple 1-bit comparator running 64 times faster at <strong>3.072 MHz</strong> (3.072 million ticks per second). It outputs a single-wire <strong>PDM (Pulse Density Modulation)</strong> stream of <code>1</code>s and <code>0</code>s whose density tracks air pressure.
+      </p>
+      <p>
+        Rounding a smooth pressure wave to just one bit (<code>+1</code> or <code>−1</code>) creates a rounding difference called <strong>quantization error</strong>. To stop this error from filling the audio with noise, the sensor feeds the error back into a running accumulator (an <em>integrator</em>), forming a <strong>Sigma-Delta modulator</strong>. This feedback forces the local average of the 1-bit stream to match the true pressure while pushing quantization noise out of the 0–20 kHz audible band into ultrasonic frequencies above 100 kHz. This technique is called <strong>noise shaping</strong>.
+      </p>
+      <p>
+        Digital circuits stay in step using a <strong>clock</strong>: a steady square-wave timing signal switching between low and high voltage. Each clock cycle has two transitions — a <strong>rising edge</strong> (low to high) and a <strong>falling edge</strong> (high to low). Echovision uses both edges so two microphones share one copper wire (<strong>double-data-rate</strong> sharing): one microphone sends its bit on the rising edge and its partner on the falling edge. A clock buffer chip copies one 3.072 MHz clock onto eight separate outputs (each feeding eight microphones), cutting the wiring to <strong>32 data lines and one clock</strong> across five compact ribbon cables.
+      </p>
+
+      <!-- NEW SVG: REAR-MOUNTED MEMS CROSS-SECTION & DOUBLE-DATA-RATE CLOCKING -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 17. Rear-Mounted MEMS Cross-Section and Double-Data-Rate Shared Clocking</span>
+        </div>
+        <svg viewBox="0 0 760 198" width="100%" aria-label="Bottom-port MEMS cross section and rising falling clock edge sharing">
+          <defs>
+            <marker id="arr-clk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5ca3"/>
+            </marker>
+            <marker id="arr-clk2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c95218"/>
+            </marker>
+          </defs>
+          <!-- Panel A: Rear-mounted MEMS cross-section -->
+          <rect x="6" y="8" width="324" height="182" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="11.8" font-weight="700" fill="#1a5ca3">A. Bottom-port MEMS on back of PCB</text>
+          <!-- Sound waves from top -->
+          <text x="168" y="49" text-anchor="middle" font-size="10.5" fill="#c95218" font-weight="600">Incoming sound (flat front face)</text>
+          <line x1="168" y1="56" x2="168" y2="86" stroke="#c95218" stroke-width="2" marker-end="url(#arr-clk2)"/>
+          <!-- PCB cross-section with 0.8 mm hole -->
+          <rect x="44" y="88" width="112" height="24" fill="#147a52"/>
+          <rect x="180" y="88" width="112" height="24" fill="#147a52"/>
+          <text x="98" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">PCB</text>
+          <text x="236" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">PCB</text>
+          <!-- Hole label -->
+          <text x="168" y="103" text-anchor="middle" font-size="9.5" font-family="monospace" font-weight="700" fill="#161e2e">Ø0.8</text>
+          <!-- MEMS package on bottom -->
+          <rect x="116" y="112" width="104" height="36" rx="4" fill="#2c3a4f"/>
+          <rect x="156" y="112" width="24" height="10" fill="#eaf2fb"/>
+          <text x="168" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">MEMS Mic</text>
+          <text x="168" y="168" text-anchor="middle" font-size="10.5" fill="#4b586e">Soldered on rear: zero front bumps</text>
+
+          <!-- Panel B: Double-data-rate clock & shared wire -->
+          <rect x="344" y="8" width="410" height="182" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="356" y="27" font-size="11.8" font-weight="700" fill="#1a5ca3">B. Two microphones sharing one wire (3.072 MHz clock)</text>
+          <!-- Clock square wave -->
+          <text x="356" y="54" font-size="10.5" font-weight="700" fill="#4b586e">Clock</text>
+          <polyline points="404,80 424,80 424,48 484,48 484,80 544,80 544,48 604,48 604,80 664,80 664,48 724,48 724,80 740,80" fill="none" stroke="#161e2e" stroke-width="2"/>
+          <!-- Rising edge arrows (blue = Mic A) -->
+          <line x1="424" y1="84" x2="424" y2="112" stroke="#1a5ca3" stroke-width="1.8" marker-end="url(#arr-clk)"/>
+          <line x1="544" y1="84" x2="544" y2="112" stroke="#1a5ca3" stroke-width="1.8" marker-end="url(#arr-clk)"/>
+          <line x1="664" y1="84" x2="664" y2="112" stroke="#1a5ca3" stroke-width="1.8" marker-end="url(#arr-clk)"/>
+          <!-- Falling edge arrows (amber = Mic B) -->
+          <line x1="484" y1="84" x2="484" y2="112" stroke="#c95218" stroke-width="1.8" marker-end="url(#arr-clk2)"/>
+          <line x1="604" y1="84" x2="604" y2="112" stroke="#c95218" stroke-width="1.8" marker-end="url(#arr-clk2)"/>
+          <line x1="724" y1="84" x2="724" y2="112" stroke="#c95218" stroke-width="1.8" marker-end="url(#arr-clk2)"/>
+          <!-- Shared data wire boxes -->
+          <text x="356" y="132" font-size="10.5" font-weight="700" fill="#4b586e">Data</text>
+          <rect x="404" y="116" width="58" height="24" rx="3" fill="#eaf2fb" stroke="#1a5ca3"/><text x="433" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a5ca3">Mic A</text>
+          <rect x="464" y="116" width="58" height="24" rx="3" fill="#fdf0e8" stroke="#c95218"/><text x="493" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Mic B</text>
+          <rect x="524" y="116" width="58" height="24" rx="3" fill="#eaf2fb" stroke="#1a5ca3"/><text x="553" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a5ca3">Mic A</text>
+          <rect x="584" y="116" width="58" height="24" rx="3" fill="#fdf0e8" stroke="#c95218"/><text x="613" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Mic B</text>
+          <rect x="644" y="116" width="58" height="24" rx="3" fill="#eaf2fb" stroke="#1a5ca3"/><text x="673" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a5ca3">Mic A</text>
+          <rect x="704" y="116" width="38" height="24" rx="3" fill="#fdf0e8" stroke="#c95218"/><text x="723" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">B</text>
+          <text x="549" y="168" text-anchor="middle" font-size="10.5" fill="#4b586e">Rising edge: Mic A; falling edge: Mic B (32 shared wires)</text>
+        </svg>
+        <div class="caption">
+          <strong>Left (A):</strong> Mounting bottom-port MEMS microphones on the rear of the PCB behind Ø0.8 mm holes keeps the acoustic front face smooth. <strong>Right (B):</strong> Using both clock edges lets two microphones share one wire, halving cable count from 64 to 32 data lines.
+        </div>
+      </div>
+
+      <!-- WIDGET 4 -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 18. 1-Bit Sigma-Delta PDM Modulation and Low-Pass Recovery</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label for="w4-freq">Cycles shown</label>
+            <input id="w4-freq" type="range" min="1" max="4" step="0.5" value="2">
+            <span class="val-tag" id="w4-freq-val">2.0</span>
+          </div>
+          <div class="control-group">
+            <label for="w4-amp">Amplitude</label>
+            <input id="w4-amp" type="range" min="15" max="90" step="5" value="75">
+            <span class="val-tag" id="w4-amp-val">0.75</span>
+          </div>
+        </div>
+        <canvas id="w4-canvas" width="760" height="295"></canvas>
+        <div class="stats-row">
+          <div class="stat-chip">Peak 1-bit density: <strong id="w4-hi">—</strong></div>
+          <div class="stat-chip">Trough 1-bit density: <strong id="w4-lo">—</strong></div>
+          <div class="stat-chip">Hardware oversampling ratio: <strong>64× (3.072 MHz to 48 kHz)</strong></div>
+        </div>
+        <div class="caption">
+          <strong>1:</strong> Continuous acoustic pressure normalized to [−1, +1]. <strong>2:</strong> Actual first-order Sigma-Delta 1-bit PDM bitstream. <strong>3:</strong> Low-pass filtered PCM output (green) overlaid against the original wave (dashed blue), showing how averaging removes high-frequency shaped quantization noise.
+        </div>
+      </div>
+
+      <h4>3. Two-Stage FPGA Decimation (CIC and Linear-Phase FIR)</h4>
+      <p>
+        Before beamforming, all 64 channels must be converted from 1-bit 3.072 MHz PDM into clean 16-bit 48 kHz PCM. This removes the high-frequency quantization noise and slows the sample rate by a factor of 64. A <strong>digital filter</strong> is a weighted average of recent samples that keeps desired frequencies (its <strong>passband</strong>, 0–20 kHz) and blocks unwanted frequencies (its <strong>stopband</strong>, above 24 kHz). Lowering the sample rate after filtering — keeping one out of every <em>M</em> samples — is called <strong>decimation</strong>.
+      </p>
+      <p>
+        Doing a 64-fold decimation in one filter would need thousands of multiplications per sample. Splitting it into two stages keeps the hardware small:
+      </p>
+      <ol>
+        <li><strong>Fifth-Order CIC (Cascaded Integrator-Comb, 16× slower to 192 kHz):</strong> Five running sums at 3.072 MHz, followed by keeping every 16th sample and taking five differences at 192 kHz. This equals five 16-sample moving averages in a row. It removes most of the ultrasonic noise using <strong>zero hardware multipliers</strong> — only integer adders and registers.</li>
+        <li><strong>73-Tap Symmetric FIR (Finite Impulse Response, 4× slower to 48 kHz):</strong> Computes a weighted sum of the 73 most recent samples (each weighted sample is called a <em>tap</em>). It flattens the CIC filter's slight volume drop near 20 kHz (keeping passband accuracy within ±0.1 dB) and blocks aliasing above 24 kHz by at least 70 dB (over 95 dB at the 37 kHz microphone resonance). Because its 73 weights are mirror-symmetric, it guarantees <strong>linear phase</strong>: every frequency and every microphone experiences the exact same 0.200 ms delay, keeping arrival times accurate.</li>
+      </ol>
+      <p>
+        Because the hardware clock runs much faster than 48 kHz, one filter circuit processes all 64 channels one after another in rapid succession (<em>time-sharing</em>). All 64 channels together use only <strong>3 of the chip's 220 hardware multiplier slices</strong>.
+      </p>
+
+      <!-- NEW SVG: NOISE SHAPING + CIC & FIR FILTER FREQUENCY RESPONSE -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 19. Sigma-Delta Noise Shaping and Two-Stage CIC and FIR Filter Frequency Response</span>
+        </div>
+        <svg viewBox="0 0 760 205" width="100%" aria-label="Frequency response of CIC and FIR filter versus shaped PDM noise">
+          <!-- Shaded passband (0-20 kHz) and stopband (>24 kHz) -->
+          <rect x="64" y="24" width="180" height="140" fill="#e6f6ef" opacity="0.65"/>
+          <rect x="280" y="24" width="454" height="140" fill="#fef2f2" opacity="0.45"/>
+          <!-- Axes -->
+          <line x1="64" y1="164" x2="736" y2="164" stroke="#4b586e" stroke-width="1.5"/>
+          <line x1="64" y1="24" x2="64" y2="164" stroke="#4b586e" stroke-width="1.5"/>
+          <!-- Horizontal dB grid lines -->
+          <line x1="64" y1="38" x2="736" y2="38" stroke="#dce3ee"/><text x="58" y="42" text-anchor="end" font-size="10.5" font-family="monospace" fill="#4b586e">0 dB</text>
+          <line x1="64" y1="80" x2="736" y2="80" stroke="#dce3ee"/><text x="58" y="84" text-anchor="end" font-size="10.5" font-family="monospace" fill="#4b586e">−40</text>
+          <line x1="64" y1="112" x2="736" y2="112" stroke="#dce3ee" stroke-dasharray="4 3"/><text x="58" y="116" text-anchor="end" font-size="10.5" font-family="monospace" fill="#4b586e">−70</text>
+          <line x1="64" y1="146" x2="736" y2="146" stroke="#dce3ee"/><text x="58" y="150" text-anchor="end" font-size="10.5" font-family="monospace" fill="#4b586e">−100</text>
+          <!-- Vertical key frequencies -->
+          <line x1="244" y1="24" x2="244" y2="164" stroke="#147a52" stroke-dasharray="4 3"/>
+          <text x="244" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#147a52">20 kHz</text>
+          <line x1="280" y1="24" x2="280" y2="164" stroke="#b91c1c" stroke-dasharray="4 3"/>
+          <text x="280" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#b91c1c">24 kHz</text>
+          <line x1="395" y1="24" x2="395" y2="164" stroke="#c95218" stroke-dasharray="3 3"/>
+          <text x="395" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#c95218">37 kHz (MEMS peak)</text>
+          <text x="64" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#4b586e">0</text>
+          <text x="660" y="179" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#4b586e">100+ kHz (ultrasonic)</text>
+          <!-- Zone labels -->
+          <text x="154" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#147a52">Passband (±0.1 dB)</text>
+          <text x="540" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">Stopband (blocked ≥ 70 dB)</text>
+
+          <!-- Shaped Sigma-Delta quantization noise curve (rising steeply at ultrasonic frequencies) -->
+          <path d="M 64 152 Q 200 150 280 132 Q 420 96 580 54 Q 660 40 730 34" fill="none" stroke="#c95218" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="576" y="76" font-size="10.5" font-weight="700" fill="#c95218">Shaped PDM noise</text>
+          <text x="576" y="90" font-size="10" fill="#c95218">(pushed above audio band)</text>
+
+          <!-- Combined CIC + FIR Filter response curve -->
+          <path d="M 64 38 L 244 38 C 258 38 268 78 280 116 Q 312 126 340 116 Q 372 134 395 144 Q 425 130 470 122 Q 560 138 730 150" fill="none" stroke="#1a5ca3" stroke-width="2.6"/>
+          <circle cx="395" cy="144" r="4" fill="#1a5ca3"/>
+          <text x="405" y="156" font-size="10.5" font-weight="700" fill="#1a5ca3">&gt; 95 dB cut at 37 kHz</text>
+        </svg>
+        <div class="caption">
+          The Sigma-Delta modulator pushes quantization noise up into ultrasonic frequencies (dashed orange). The two-stage CIC and 73-tap FIR filter keeps the 0–20 kHz passband flat within ±0.1 dB while cutting everything above the 24 kHz Nyquist limit by at least 70 dB — and over 95 dB at the 37 kHz MEMS resonance.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9 -->
+    <section id="s9">
+      <h3><span class="sec-num">9.</span>Inside the Zybo Z7-20: FPGA and ARM SoC Architecture</h3>
+      <p>
+        Running Echovision in real time requires two very different kinds of work at the same time:
+      </p>
+      <ul>
+        <li><strong>High-speed, exact-timing parallel signal processing:</strong> The hardware must read all 32 double-data-rate microphone lines on the exact same 3.072 MHz clock edge with zero timing error, filter all 64 channels, and run beamforming. The core math step of filtering, FFTs, and beamforming is a <strong>multiply-accumulate (MAC)</strong> operation: multiplying two numbers and adding the result to a running total. Because adjacent frequency bins are evenly spaced, each bin's steering phase is simply the previous bin's phase rotated by one fixed step Δ<em>E</em> (<code>E<sub>k+1</sub> = E<sub>k</sub> · ΔE</code>), avoiding huge steering tables. Together, the complex steering multiply-add and phase-step update take <strong>8 real MACs</strong> per microphone, direction, and bin. Across 64 microphones, 1,801 bins, about 1,000 directions, and 10 maps per second, passive mode requires roughly <strong>9.2 billion MACs per second (9.2 GMAC/s)</strong>.</li>
+        <li><strong>Flexible software and video control:</strong> Capturing 720p30 camera frames, applying the 2 m calibration lookup table, turning sound intensity into colour, blending the overlay onto video, driving the <strong>HDMI</strong> display, and handling user controls.</li>
+      </ul>
+
+      <h4>Why Combine an FPGA and an ARM Processor on One SoC?</h4>
+      <p>
+        A standard processor — a <strong>CPU (Central Processing Unit)</strong>, such as the ARM processors inside smartphones — reads software instructions from memory and runs them step by step across a few general-purpose cores. A CPU is great for camera control, graphics, and user menus, but poorly suited to reading 64 simultaneous hardware pins at 3 MHz while running 9 billion multiply-adds per second at low power.
+      </p>
+      <p>
+        An <strong>FPGA (Field-Programmable Gate Array)</strong> works differently. Instead of a fixed CPU running a program line by line, an FPGA contains thousands of reconfigurable logic cells, small fast on-chip memories, and dedicated hardware multiply-accumulate circuits called <strong>DSP (Digital Signal Processing) slices</strong> (220 on this chip). Engineers wire these blocks into custom parallel hardware pipelines so all 64 channels and hundreds of multiplications run together on every clock tick.
+      </p>
+      <p>
+        An <strong>SoC (System on Chip)</strong> puts multiple computing subsystems onto a single silicon chip. Echovision uses the <strong>Zybo Z7-20</strong> board, which carries a Xilinx Zynq-7020 SoC combining an <strong>FPGA fabric</strong> and a <strong>dual-core 667 MHz ARM Cortex-A9 CPU</strong> on one chip. Both sides share 1 gigabyte (1 GiB) of <strong>DDR3 working memory</strong> through <strong>DMA (Direct Memory Access)</strong> channels — dedicated data-moving circuits that copy finished sound maps from the FPGA into shared memory without slowing down the ARM CPU. From sound arrival to pixels on screen, total delay (<strong>latency</strong>) stays below 90 ms, which is not noticeable during live viewing.
+      </p>
+
+      <!-- NEW SVG: SEQUENTIAL CPU VS PARALLEL FPGA -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 20. Sequential CPU Execution Versus Parallel FPGA Hardware Pipelines</span>
+        </div>
+        <svg viewBox="0 0 760 175" width="100%" aria-label="CPU sequential execution compared to FPGA parallel hardware">
+          <!-- Panel A: CPU -->
+          <rect x="6" y="8" width="366" height="160" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="18" y="27" font-size="11.8" font-weight="700" fill="#c95218">A. Conventional CPU (one step after another)</text>
+          <rect x="20" y="54" width="54" height="32" rx="4" fill="#fdf0e8" stroke="#c95218"/><text x="47" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Mic 1</text>
+          <rect x="82" y="54" width="54" height="32" rx="4" fill="#fdf0e8" stroke="#c95218"/><text x="109" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Mic 2</text>
+          <rect x="144" y="54" width="54" height="32" rx="4" fill="#fdf0e8" stroke="#c95218"/><text x="171" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Mic 3</text>
+          <text x="220" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#64748b">…</text>
+          <rect x="242" y="54" width="60" height="32" rx="4" fill="#fdf0e8" stroke="#c95218"/><text x="272" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c95218">Mic 64</text>
+          <line x1="20" y1="108" x2="345" y2="108" stroke="#94a3b8" stroke-width="1.5"/>
+          <polygon points="348,108 340,104 340,112" fill="#94a3b8"/>
+          <text x="182" y="126" text-anchor="middle" font-size="10.5" fill="#4b586e">Time (1–2 cores taking turns across 64 channels)</text>
+          <text x="182" y="150" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1a5ca3">Ideal for: video frames, menus, and flexible software</text>
+
+          <!-- Panel B: FPGA -->
+          <rect x="388" y="8" width="366" height="160" rx="8" fill="#ffffff" stroke="#dce3ee"/>
+          <text x="400" y="27" font-size="11.8" font-weight="700" fill="#147a52">B. FPGA Fabric (all channels together on one clock tick)</text>
+          <!-- Parallel rows -->
+          <rect x="404" y="42" width="110" height="18" rx="3" fill="#e6f6ef" stroke="#147a52"/><text x="459" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#147a52">Lane 1 (Mic 1)</text>
+          <rect x="524" y="42" width="102" height="18" rx="3" fill="#eaf2fb" stroke="#1a5ca3"/><text x="575" y="55" text-anchor="middle" font-size="10" fill="#1a5ca3">DSP MAC</text>
+          <rect x="404" y="65" width="110" height="18" rx="3" fill="#e6f6ef" stroke="#147a52"/><text x="459" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#147a52">Lane 2 (Mic 2)</text>
+          <rect x="524" y="65" width="102" height="18" rx="3" fill="#eaf2fb" stroke="#1a5ca3"/><text x="575" y="78" text-anchor="middle" font-size="10" fill="#1a5ca3">DSP MAC</text>
+          <text x="515" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">⋮  (64 parallel channels, 220 DSP slices)</text>
+          <rect x="404" y="106" width="110" height="18" rx="3" fill="#e6f6ef" stroke="#147a52"/><text x="459" y="119" text-anchor="middle" font-size="10" font-weight="700" fill="#147a52">Lane 64 (Mic 64)</text>
+          <rect x="524" y="106" width="102" height="18" rx="3" fill="#eaf2fb" stroke="#1a5ca3"/><text x="575" y="119" text-anchor="middle" font-size="10" fill="#1a5ca3">DSP MAC</text>
+          <!-- Shared sum block on right -->
+          <rect x="640" y="42" width="96" height="82" rx="5" fill="#147a52"/>
+          <text x="688" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Exact-clock</text>
+          <text x="688" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Beam Sum</text>
+          <text x="570" y="150" text-anchor="middle" font-size="10.5" font-weight="600" fill="#147a52">Ideal for: 64-pin capture, filtering, and 9.2 GMAC/s math</text>
+        </svg>
+        <div class="caption">
+          An SoC gives Echovision the best of both worlds on one chip: parallel FPGA hardware handles exact-clock 64-channel capture and heavy beamforming math, while the ARM CPU handles camera video and display software.
+        </div>
+      </div>
+
+      <!-- WIDGET 5 -->
+      <div class="figure-box">
+        <div class="figure-header">
+          <span class="figure-label">Figure 21. Zybo Z7-20 Architecture, Compute Load, and Latency</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label>Mode</label>
+            <div class="btn-group" id="w5-mode-btns">
+              <button data-val="passive" class="active">Passive (2–20 kHz, 10 maps/s)</button>
+              <button data-val="active">Active (14–20 kHz, 5 maps/s)</button>
+            </div>
+          </div>
+        </div>
+
+        <svg id="w5-svg" viewBox="0 0 760 202" width="100%" aria-label="Zybo Z7-20 FPGA and ARM pipeline diagram">
+          <defs>
+            <marker id="arr-fg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#147a52"/>
+            </marker>
+            <marker id="arr-fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5ca3"/>
+            </marker>
+          </defs>
+          <!-- FPGA Region -->
+          <rect x="6" y="8" width="444" height="186" rx="12" fill="#e6f6ef" stroke="#8ad0b0" stroke-width="1.5"/>
+          <text x="18" y="28" font-size="11.5" font-weight="700" fill="#147a52">FPGA FABRIC (220 Multiplier Slices, On-Chip Memory)</text>
+
+          <!-- Shared DDR3 Bridge -->
+          <g class="svg-clickable" data-block="ddr">
+            <rect id="b-ddr" x="462" y="54" width="66" height="114" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+            <text x="495" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">DDR3</text>
+            <text x="495" y="112" text-anchor="middle" font-size="10.2" fill="#4b586e">Shared</text>
+            <text x="495" y="126" text-anchor="middle" font-size="10.2" fill="#4b586e">memory</text>
+          </g>
+
+          <!-- ARM Region -->
+          <rect x="540" y="8" width="214" height="186" rx="12" fill="#eaf2fb" stroke="#99c1eb" stroke-width="1.5"/>
+          <text x="552" y="28" font-size="11.5" font-weight="700" fill="#1a5ca3">ARM PROCESSOR (Dual-Core CPU)</text>
+
+          <!-- FPGA Block 1: PDM -->
+          <g class="svg-clickable" data-block="pdm">
+            <rect id="b-pdm" x="18" y="54" width="118" height="114" rx="8" fill="#ffffff" stroke="#147a52" stroke-width="2"/>
+            <text x="77" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">PDM Capture</text>
+            <text x="77" y="96" text-anchor="middle" font-size="10.5" fill="#4b586e">64 channels</text>
+            <text x="77" y="112" text-anchor="middle" font-size="10.5" fill="#4b586e">CIC (16× slower)</text>
+            <text x="77" y="127" text-anchor="middle" font-size="10.5" fill="#4b586e">73-tap FIR (4×)</text>
+            <text x="77" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#147a52">3 DSP slices</text>
+          </g>
+
+          <line x1="136" y1="111" x2="158" y2="111" stroke="#147a52" stroke-width="2" marker-end="url(#arr-fg)"/>
+
+          <!-- FPGA Block 2: Prep -->
+          <g class="svg-clickable" data-block="prep">
+            <rect id="b-prep" x="162" y="54" width="124" height="114" rx="8" fill="#ffffff" stroke="#147a52" stroke-width="2"/>
+            <text id="t-prep-1" x="224" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">64-Channel FFT</text>
+            <text id="t-prep-2" x="224" y="98" text-anchor="middle" font-size="10.5" fill="#4b586e">100 ms frames</text>
+            <text id="t-prep-3" x="224" y="114" text-anchor="middle" font-size="10.5" fill="#4b586e">1,801 bins</text>
+            <text id="t-prep-4" x="224" y="130" text-anchor="middle" font-size="10.5" fill="#4b586e">2 to 20 kHz</text>
+          </g>
+
+          <line x1="286" y1="111" x2="308" y2="111" stroke="#147a52" stroke-width="2" marker-end="url(#arr-fg)"/>
+
+          <!-- FPGA Block 3: Beamformer -->
+          <g class="svg-clickable" data-block="bf">
+            <rect id="b-bf" x="312" y="54" width="126" height="114" rx="8" fill="#ffffff" stroke="#147a52" stroke-width="2"/>
+            <text id="t-bf-1" x="375" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">Beamformer</text>
+            <text id="t-bf-2" x="375" y="98" text-anchor="middle" font-size="10.5" fill="#4b586e">≈ 1,000 directions</text>
+            <text id="t-bf-3" x="375" y="114" text-anchor="middle" font-size="10.5" fill="#4b586e">Phase recurrence</text>
+            <text id="t-bf-4" x="375" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a5ca3">9.2 GMAC/s</text>
+          </g>
+
+          <line x1="438" y1="111" x2="458" y2="111" stroke="#1a5ca3" stroke-width="2" marker-end="url(#arr-fb)"/>
+          <line x1="528" y1="111" x2="548" y2="111" stroke="#1a5ca3" stroke-width="2" marker-end="url(#arr-fb)"/>
+
+          <!-- ARM Block -->
+          <g class="svg-clickable" data-block="arm">
+            <rect id="b-arm" x="552" y="54" width="104" height="114" rx="8" fill="#ffffff" stroke="#1a5ca3" stroke-width="2"/>
+            <text x="604" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#161e2e">Video Overlay</text>
+            <text x="604" y="98" text-anchor="middle" font-size="10.5" fill="#4b586e">Camera 720p30</text>
+            <text x="604" y="114" text-anchor="middle" font-size="10.5" fill="#4b586e">2 m warp table</text>
+            <text x="604" y="130" text-anchor="middle" font-size="10.5" fill="#4b586e">Colour blend</text>
+          </g>
+
+          <line x1="656" y1="111" x2="672" y2="111" stroke="#1a5ca3" stroke-width="2" marker-end="url(#arr-fb)"/>
+
+          <!-- HDMI -->
+          <g class="svg-clickable" data-block="hdmi">
+            <rect id="b-hdmi" x="676" y="54" width="66" height="114" rx="8" fill="#1e293b" stroke="#1a5ca3" stroke-width="1.5"/>
+            <text x="709" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">HDMI</text>
+            <text x="709" y="115" text-anchor="middle" font-size="10.5" fill="#cbd5e1">720p30</text>
+            <text x="709" y="131" text-anchor="middle" font-size="10" fill="#f59e0b">Display</text>
+          </g>
+        </svg>
+
+        <div class="fpga-meters">
+          <div class="meter-card">
+            <div class="meter-label">FPGA DSP Slice Load</div>
+            <div class="meter-val" id="w5-dsp">≈ 43%</div>
+            <div class="bar-track"><div class="bar-fill" id="w5-dsp-bar" style="width:43%"></div></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">Beamforming Compute</div>
+            <div class="meter-val" id="w5-gmac">≈ 9.2 GMAC/s</div>
+            <div class="bar-track"><div class="bar-fill" id="w5-gmac-bar" style="width:78%"></div></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">End-to-End Latency</div>
+            <div class="meter-val" id="w5-lat">≈ 77 ms</div>
+            <div class="bar-track"><div class="bar-fill" id="w5-lat-bar" style="width:77%"></div></div>
+          </div>
+        </div>
+
+        <div class="block-detail" id="w5-detail">
+          <strong>Click any block in the diagram above</strong> to inspect its exact role, data rate, and hardware budget in the selected mode.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10 -->
+    <section id="s10">
+      <h3><span class="sec-num">10.</span>Physical Limits and Hardware Verification</h3>
+      <p>
+        Clean mathematical models leave out real-world effects that appear once hardware is built and tested in a real room:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Physical Effect</th><th>What Happens and How Much</th><th>How Echovision Handles and Tests It</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Temperature and humidity</strong></td>
+            <td>Processing uses a fixed <em>c</em> = 343 m/s. Across a room of 18–25 °C and 20–80% humidity, the worst-case distance error at 3 m is 3.96 cm short (at 25 °C, 80% humidity).</td>
+            <td>Measuring room temperature and humidity during final hardware verification removes that error.</td>
+          </tr>
+          <tr>
+            <td><strong>Channel gain and timing spread</strong></td>
+            <td>MEMS microphones have small manufacturing variations in loudness sensitivity (±1 dB) and timing response. Drilled hole tolerances add tiny path differences.</td>
+            <td>Random channel errors average down across 64 microphones (by √64). Single-tone lab tests check that all channels match.</td>
+          </tr>
+          <tr>
+            <td><strong>Room reverberation</strong></td>
+            <td>Sound bouncing off hard walls (<em>reverberation</em>) arrives along indirect paths (<em>multipath</em>). This creates secondary spots in passive mode and extra echoes in active mode.</td>
+            <td>Low-sidelobe array geometry keeps strong contrast between loud and quiet sounds (<em>dynamic range</em>), so direct sources stay clear above weaker wall reflections.</td>
+          </tr>
+          <tr>
+            <td><strong>Front–back symmetry</strong></td>
+            <td>A flat 2D array sees the same delays for sound from the front (+<em>u<sub>x</sub></em>) and the back (−<em>u<sub>x</sub></em>). Low-frequency waves bend around the board edges (<em>diffraction</em>) from behind.</td>
+            <td>The solid 200 mm PCB blocks most high frequencies from behind. Acoustic foam on the back can further reduce rear sound.</td>
+          </tr>
+          <tr>
+            <td><strong>Transmitter ringing</strong></td>
+            <td>The tweeter dome keeps vibrating briefly after the electrical 3 ms chirp stops, which can leak into the earliest echoes.</td>
+            <td>The speaker amplifier turns off right after the chirp, and a 0.5 ms safety margin sits before the 0.8 m echo window.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+const ECHO = {
+  c: 343.0,
+  boardMm: 200,
+  holeMm: 15,
+  rings: [
+    { n: 9,  rMm: 15.4 },
+    { n: 22, rMm: 49.6 },
+    { n: 33, rMm: 94.8 }
+  ]
+};
+
+/* TOC active highlight */
+(function initToc() {
+  const links = Array.from(document.querySelectorAll('.toc a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => obs.observe(s));
+})();
+
+/* =========================================================================
+   WIDGET 0 (FIGURE 2): AMPLITUDE, WAVELENGTH, COMPRESSION & PHASE INTERFERENCE
+   ========================================================================= */
+(function initWidget0() {
+  const canvas = document.getElementById('w0-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const aSlider = document.getElementById('w0-amp');
+  const cSlider = document.getElementById('w0-cyc');
+  const pSlider = document.getElementById('w0-ph');
+  const aVal = document.getElementById('w0-amp-val');
+  const cVal = document.getElementById('w0-cyc-val');
+  const pVal = document.getElementById('w0-ph-val');
+  const typeEl = document.getElementById('w0-type');
+  const sumEl = document.getElementById('w0-sum');
+
+  function draw() {
+    const A = parseFloat(aSlider.value);
+    const cyc = parseFloat(cSlider.value);
+    const phDeg = parseFloat(pSlider.value);
+    const phRad = (phDeg * Math.PI) / 180;
+    aVal.textContent = A.toFixed(1);
+    cVal.textContent = cyc.toFixed(1);
+    pVal.textContent = phDeg + '°';
+
+    const gain = Math.abs(2 * Math.cos(phRad / 2));
+    const sumPeak = A * gain;
+    if (gain > 1.85) typeEl.textContent = 'Constructive (in phase)';
+    else if (gain < 0.15) typeEl.textContent = 'Destructive (complete cancellation)';
+    else typeEl.textContent = 'Partial interference';
+    sumEl.textContent = sumPeak.toFixed(2) + ' (' + gain.toFixed(2) + '× single wave)';
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 46, padR = 20, pw = W - padL - padR;
+
+    // 1. Longitudinal air-molecule strip for Wave 1
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 11.5px sans-serif';
+    ctx.fillText('1. Longitudinal air molecules for Wave 1 (dense = high pressure, sparse = low pressure)', padL, 15);
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#e1e6ee';
+    ctx.fillRect(padL, 22, pw, 28); ctx.strokeRect(padL, 22, pw, 28);
+    const nCols = 96;
+    for (let i = 0; i < nCols; i++) {
+      const u = i / (nCols - 1);
+      // Displacement +cos(ku) piles molecules densely at sin(ku) = +1 (pressure crests)
+      const shift = Math.cos(2 * Math.PI * cyc * u) * (A * 0.014);
+      const x = padL + Math.max(0.005, Math.min(0.995, u + shift)) * pw;
+      ctx.fillStyle = '#1a5ca3';
+      for (let row = 0; row < 3; row++) {
+        const y = 28 + row * 8;
+        ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 2. Wave 1 (blue) & Wave 2 (amber)
+    const y2 = 114, r2 = 34;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 11.5px sans-serif';
+    ctx.fillText('2. Wave 1 (blue) and Wave 2 shifted by φ = ' + phDeg + '° (amber)', padL, 68);
+    ctx.strokeStyle = '#e1e6ee';
+    ctx.beginPath(); ctx.moveTo(padL, y2); ctx.lineTo(padL + pw, y2); ctx.stroke();
+
+    // Wave 1
+    ctx.beginPath();
+    for (let i = 0; i <= pw; i++) {
+      const u = i / pw;
+      const y = y2 - A * Math.sin(2 * Math.PI * cyc * u) * r2;
+      if (i === 0) ctx.moveTo(padL + i, y); else ctx.lineTo(padL + i, y);
+    }
+    ctx.strokeStyle = '#1a5ca3'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Wave 2
+    ctx.beginPath();
+    for (let i = 0; i <= pw; i++) {
+      const u = i / pw;
+      const y = y2 - A * Math.sin(2 * Math.PI * cyc * u + phRad) * r2;
+      if (i === 0) ctx.moveTo(padL + i, y); else ctx.lineTo(padL + i, y);
+    }
+    ctx.strokeStyle = '#c95218'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Amplitude A bracket at first peak of Wave 1
+    const firstPeakX = padL + (0.25 / cyc) * pw;
+    ctx.strokeStyle = '#1a5ca3'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(firstPeakX, y2); ctx.lineTo(firstPeakX, y2 - A * r2); ctx.stroke();
+    ctx.fillStyle = '#1a5ca3'; ctx.font = '700 11px monospace';
+    ctx.fillText('A', firstPeakX + 4, y2 - (A * r2) / 2 + 4);
+
+    // Wavelength λ bracket between first two peaks of Wave 1
+    const secondPeakX = padL + (1.25 / cyc) * pw;
+    if (secondPeakX < padL + pw - 10) {
+      const by = y2 - A * r2 - 8;
+      ctx.strokeStyle = '#147a52'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(firstPeakX, by - 4); ctx.lineTo(firstPeakX, by + 4);
+      ctx.moveTo(firstPeakX, by); ctx.lineTo(secondPeakX, by);
+      ctx.moveTo(secondPeakX, by - 4); ctx.lineTo(secondPeakX, by + 4);
+      ctx.stroke();
+      ctx.fillStyle = '#147a52'; ctx.font = '700 11px monospace';
+      ctx.fillText('λ', (firstPeakX + secondPeakX) / 2 - 4, by - 4);
+    }
+
+    // 3. Combined Sum (green)
+    const y3 = 216, r3 = 20; // fits up to 2A = 2.0 -> 40 px
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 11.5px sans-serif';
+    ctx.fillText('3. Combined wave: Wave 1 + Wave 2', padL, 170);
+    ctx.strokeStyle = '#e1e6ee';
+    ctx.beginPath(); ctx.moveTo(padL, y3); ctx.lineTo(padL + pw, y3); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px monospace';
+    ctx.fillText('+2', padL - 22, y3 - 36);
+    ctx.fillText(' 0', padL - 22, y3 + 4);
+    ctx.fillText('-2', padL - 22, y3 + 42);
+
+    ctx.beginPath();
+    for (let i = 0; i <= pw; i++) {
+      const u = i / pw;
+      const val = A * Math.sin(2 * Math.PI * cyc * u) + A * Math.sin(2 * Math.PI * cyc * u + phRad);
+      const y = y3 - val * r3;
+      if (i === 0) ctx.moveTo(padL + i, y); else ctx.lineTo(padL + i, y);
+    }
+    ctx.strokeStyle = '#147a52'; ctx.lineWidth = 2.6; ctx.stroke();
+  }
+
+  aSlider.addEventListener('input', draw);
+  cSlider.addEventListener('input', draw);
+  pSlider.addEventListener('input', draw);
+  draw();
+})();
+
+/* =========================================================================
+   EXACT ALIASING FIGURE (FIGURE 16): 37 kHz SAMPLED AT 48 kHz -> 11 kHz
+   ========================================================================= */
+(function initAliasingFig() {
+  const canvas = document.getElementById('alias-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const padL = 46, padR = 20, pw = W - padL - padR;
+  const midY = 92, amp = 56;
+  const tMaxMs = 0.25; // 12 samples at 48 kHz
+  const fs = 48; // kHz
+  const fTrue = 37; // kHz
+  const fAlias = fs - fTrue; // 11 kHz
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#e1e6ee';
+  ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + pw, midY); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+  ctx.fillText('+1', padL - 24, midY - amp + 4);
+  ctx.fillText(' 0', padL - 24, midY + 4);
+  ctx.fillText('-1', padL - 24, midY + amp + 4);
+
+  // True 37 kHz wave (light slate)
+  ctx.beginPath();
+  for (let i = 0; i <= 500; i++) {
+    const t = (i / 500) * tMaxMs;
+    const x = padL + (i / 500) * pw;
+    const y = midY - Math.sin(2 * Math.PI * fTrue * t) * amp;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4; ctx.stroke();
+
+  // False 11 kHz aliased wave (-sin(2*pi*11*t) matches sin(2*pi*37*n/48) exactly!)
+  ctx.beginPath();
+  for (let i = 0; i <= 500; i++) {
+    const t = (i / 500) * tMaxMs;
+    const x = padL + (i / 500) * pw;
+    const y = midY - (-Math.sin(2 * Math.PI * fAlias * t)) * amp;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#c95218'; ctx.lineWidth = 2.4; ctx.stroke();
+
+  // Exact 48 kHz sample dots
+  const nSamples = Math.floor(tMaxMs * fs);
+  for (let n = 0; n <= nSamples; n++) {
+    const t = n / fs;
+    const x = padL + (t / tMaxMs) * pw;
+    const val = Math.sin(2 * Math.PI * fTrue * t);
+    const y = midY - val * amp;
+    ctx.fillStyle = '#b91c1c';
+    ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Legend at top
+  ctx.fillStyle = '#64748b'; ctx.font = '600 11.5px sans-serif';
+  ctx.fillText('Grey: true 37 kHz ultrasonic wave', padL, 18);
+  ctx.fillStyle = '#c95218';
+  ctx.fillText('Amber: false 11 kHz aliased wave', padL + 235, 18);
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillText('Red dots: 48 kHz samples', padL + 475, 18);
+  ctx.fillStyle = '#4b586e'; ctx.font = '10.5px monospace';
+  ctx.fillText('0 ms', padL, H - 8);
+  ctx.fillText('0.25 ms (12 samples at 48 kHz)', padL + pw - 190, H - 8);
+})();
+
+/* =========================================================================
+   WIDGET 1: TRUE-SCALE WAVELENGTH & WAVEFRONT CURVATURE
+   ========================================================================= */
+(function initWidget1() {
+  const canvas = document.getElementById('w1-canvas');
+  const ctx = canvas.getContext('2d');
+  const fSlider = document.getElementById('w1-freq');
+  const dSlider = document.getElementById('w1-dist');
+  const fVal = document.getElementById('w1-freq-val');
+  const dVal = document.getElementById('w1-dist-val');
+  const lamEl = document.getElementById('w1-lam');
+  const wavesEl = document.getElementById('w1-waves');
+  const drEl = document.getElementById('w1-dr');
+  const curvEl = document.getElementById('w1-curv');
+  const phEl = document.getElementById('w1-ph');
+
+  function drawArrow(x1, y1, x2, y2, color) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fill();
+  }
+
+  function draw() {
+    const fKhz = parseFloat(fSlider.value);
+    const distM = parseFloat(dSlider.value);
+    fVal.textContent = fKhz.toFixed(1) + ' kHz';
+    dVal.textContent = distM.toFixed(1) + ' m';
+
+    const lamM = ECHO.c / (fKhz * 1000);
+    const boardM = ECHO.boardMm / 1000;
+    const wavesAcross = boardM / lamM;
+    const halfB = boardM / 2;
+    const extraM = Math.sqrt(distM * distM + halfB * halfB) - distM;
+    const curvUs = (extraM / ECHO.c) * 1e6;
+    const phaseDeg = (extraM / lamM) * 360;
+
+    lamEl.textContent = (lamM * 100).toFixed(2) + ' cm';
+    wavesEl.textContent = wavesAcross.toFixed(1);
+    drEl.textContent = (extraM * 1000).toFixed(2) + ' mm';
+    curvEl.textContent = curvUs.toFixed(1) + ' µs';
+    phEl.textContent = phaseDeg.toFixed(0) + '°';
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const splitX = 468;
+    ctx.strokeStyle = '#dce3ee';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX, 12); ctx.lineTo(splitX, H - 12); ctx.stroke();
+
+    // --- LEFT PANEL: True-scale wavefront curvature ---
+    ctx.save();
+    ctx.beginPath(); ctx.rect(8, 8, splitX - 16, H - 16); ctx.clip();
+
+    ctx.fillStyle = '#4b586e';
+    ctx.font = '600 12px sans-serif';
+    ctx.fillText('A. Wavefront curvature arriving at 200 mm board (top-down)', 16, 25);
+
+    const boardX = 408;
+    const cy = 142;
+    const pxPerM = 720; // 200 mm board = 144 px
+    const boardH = boardM * pxPerM;
+    const srcX = boardX - distM * pxPerM;
+
+    // Reference optical axis
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(boardX + 20, cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw background wavefronts spaced by true wavelength (no artificial floor)
+    const lamPx = lamM * pxPerM;
+    const refR = distM * pxPerM;
+    const maxWaves = Math.ceil(420 / lamPx) + 2;
+    for (let k = -maxWaves; k <= 3; k++) {
+      const r = refR + k * lamPx;
+      if (r <= 10) continue;
+      ctx.beginPath();
+      ctx.arc(srcX, cy, r, -0.5, 0.5);
+      ctx.strokeStyle = k === 0 ? '#c95218' : '#b4d0ee';
+      ctx.lineWidth = k === 0 ? 2.6 : 1.05;
+      ctx.stroke();
+    }
+
+    // Propagation direction arrow
+    drawArrow(44, cy - 58, 128, cy - 58, '#c95218');
+    ctx.fillStyle = '#c95218';
+    ctx.font = '600 11px sans-serif';
+    ctx.fillText('Wave propagation', 36, cy - 66);
+
+    // Distance label
+    if (srcX > 26) {
+      ctx.fillStyle = '#c95218';
+      ctx.beginPath(); ctx.arc(srcX, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('Source', srcX - 14, cy - 11);
+    } else {
+      ctx.fillStyle = '#c95218';
+      ctx.font = '600 11.5px sans-serif';
+      ctx.fillText('Point source at r = ' + distM.toFixed(1) + ' m (left)', 18, cy + 16);
+    }
+
+    // Draw 200 mm board
+    ctx.fillStyle = '#1a5ca3';
+    ctx.fillRect(boardX - 4, cy - boardH / 2, 8, boardH);
+    ctx.fillStyle = '#1a5ca3';
+    ctx.font = '700 11.5px sans-serif';
+    ctx.fillText('200 mm', boardX - 20, cy - boardH / 2 - 8);
+    ctx.fillText('board', boardX - 15, cy + boardH / 2 + 16);
+
+    // Highlight exact centre-to-edge gap Δr at top edge of board
+    const edgeArcX = srcX + Math.sqrt(Math.max(0, refR * refR - (boardH / 2) * (boardH / 2)));
+    const topY = cy - boardH / 2;
+    ctx.strokeStyle = '#147a52';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(edgeArcX, topY); ctx.lineTo(boardX - 4, topY); ctx.stroke();
+    ctx.fillStyle = '#147a52';
+    ctx.font = '700 11px monospace';
+    ctx.fillText('Δr = ' + (extraM * 1000).toFixed(1) + ' mm', Math.min(edgeArcX - 42, 315), topY - 8);
+
+    // Distance ruler at bottom of panel A (distance in front of board, cm)
+    const rulerY = H - 26;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(48, rulerY); ctx.lineTo(boardX, rulerY); ctx.stroke();
+    [0, 10, 20, 30, 40, 50].forEach(cm => {
+      const x = boardX - (cm / 100) * pxPerM;
+      if (x < 40) return;
+      ctx.beginPath(); ctx.moveTo(x, rulerY - 4); ctx.lineTo(x, rulerY + 4); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+      ctx.fillText(cm === 0 ? '0' : cm + ' cm', x - 14, rulerY + 15);
+    });
+    ctx.restore();
+
+    // --- RIGHT PANEL: Exact wave vs 200 mm aperture ---
+    const rx = splitX + 20, rw = W - rx - 18;
+    ctx.fillStyle = '#4b586e';
+    ctx.font = '600 12px sans-serif';
+    ctx.fillText('B. Wavelength compared to 200 mm aperture', rx, 25);
+
+    const waveY = 128, amp = 34;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, waveY); ctx.lineTo(rx + rw, waveY); ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i <= rw; i++) {
+      const ph = (i / rw) * wavesAcross * Math.PI * 2;
+      const y = waveY - Math.sin(ph) * amp;
+      if (i === 0) ctx.moveTo(rx + i, y); else ctx.lineTo(rx + i, y);
+    }
+    ctx.strokeStyle = '#c95218'; ctx.lineWidth = 2.1; ctx.stroke();
+
+    // One wavelength bracket
+    const oneLamPx = Math.min(rw, rw / wavesAcross);
+    const brY = waveY - amp - 18;
+    ctx.strokeStyle = '#147a52'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rx, brY - 5); ctx.lineTo(rx, brY + 5);
+    ctx.moveTo(rx, brY); ctx.lineTo(rx + oneLamPx, brY);
+    ctx.moveTo(rx + oneLamPx, brY - 5); ctx.lineTo(rx + oneLamPx, brY + 5);
+    ctx.stroke();
+    ctx.fillStyle = '#147a52'; ctx.font = '700 11.5px monospace';
+    ctx.fillText('λ = ' + (lamM * 100).toFixed(2) + ' cm', rx, brY - 8);
+
+    // 200 mm board bar underneath with 0..200 mm ticks
+    const barY = 196;
+    ctx.fillStyle = '#1a5ca3';
+    ctx.fillRect(rx, barY, rw, 10);
+    ctx.fillStyle = '#161e2e'; ctx.font = '600 11px sans-serif';
+    ctx.fillText('Array aperture D = 200 mm', rx, barY - 7);
+    [0, 50, 100, 150, 200].forEach(mm => {
+      const x = rx + (mm / 200) * rw;
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, barY + 10); ctx.lineTo(x, barY + 16); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+      ctx.fillText(mm + '', x - (mm === 200 ? 18 : 6), barY + 28);
+    });
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif';
+    ctx.fillText('mm', rx + rw - 12, barY + 41);
+  }
+
+  fSlider.addEventListener('input', draw);
+  dSlider.addEventListener('input', draw);
+  draw();
+})();
+
+/* =========================================================================
+   WIDGET 2: LIVE 64-MIC ARRAY FACTOR (WITH -3 dB LINE & PEAK MARKERS)
+   ========================================================================= */
+(function initWidget2() {
+  const canvas = document.getElementById('w2-canvas');
+  const ctx = canvas.getContext('2d');
+  const fSlider = document.getElementById('w2-freq');
+  const aSlider = document.getElementById('w2-ang');
+  const fVal = document.getElementById('w2-freq-val');
+  const aVal = document.getElementById('w2-ang-val');
+  const bwEl = document.getElementById('w2-bw');
+  const slEl = document.getElementById('w2-sl');
+  const dlEl = document.getElementById('w2-dl');
+  const btns = document.querySelectorAll('#w2-layout-btns button');
+
+  let layout = 'rings';
+
+  function getMics(type) {
+    const pts = [];
+    if (type === '2mic') {
+      pts.push({ y: -0.045, z: 0 }, { y: 0.045, z: 0 });
+    } else if (type === 'grid') {
+      const span = 0.175;
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          pts.push({ y: -span / 2 + (span * i) / 7, z: -span / 2 + (span * j) / 7 });
+        }
+      }
+    } else {
+      ECHO.rings.forEach((ring, ri) => {
+        const r = ring.rMm / 1000;
+        const off = (ri * Math.PI) / ring.n;
+        for (let k = 0; k < ring.n; k++) {
+          const a = off + (2 * Math.PI * k) / ring.n;
+          pts.push({ y: r * Math.cos(a), z: r * Math.sin(a) });
+        }
+      });
+    }
+    return pts;
+  }
+
+  function draw() {
+    const fKhz = parseFloat(fSlider.value);
+    const srcDeg = parseFloat(aSlider.value);
+    fVal.textContent = fKhz + ' kHz';
+    aVal.textContent = (srcDeg > 0 ? '+' : '') + srcDeg + '°';
+
+    const mics = getMics(layout);
+    const lam = ECHO.c / (fKhz * 1000);
+    dlEl.textContent = ((ECHO.boardMm / 1000) / lam).toFixed(1);
+
+    const k = (2 * Math.PI) / lam;
+    const sinSrc = Math.sin((srcDeg * Math.PI) / 180);
+
+    const Nang = 241;
+    const degs = [], dbs = [];
+    for (let i = 0; i < Nang; i++) {
+      const deg = -60 + (120 * i) / (Nang - 1);
+      degs.push(deg);
+      const u = Math.sin((deg * Math.PI) / 180) - sinSrc;
+      let re = 0, im = 0;
+      for (let m = 0; m < mics.length; m++) {
+        const ph = k * mics[m].y * u;
+        re += Math.cos(ph);
+        im += Math.sin(ph);
+      }
+      const mag = Math.sqrt(re * re + im * im) / mics.length;
+      dbs.push(Math.max(-35, 20 * Math.log10(Math.max(mag, 1e-4))));
+    }
+
+    const srcIdx = Math.round(((srcDeg + 60) / 120) * (Nang - 1));
+    let l3 = srcIdx, r3 = srcIdx;
+    while (l3 > 0 && dbs[l3] > -3) l3--;
+    while (r3 < Nang - 1 && dbs[r3] > -3) r3++;
+    const bw = (degs[r3] - degs[l3]).toFixed(1);
+
+    // First local minima around main lobe
+    let lMin = srcIdx, rMin = srcIdx;
+    while (lMin > 1 && dbs[lMin - 1] <= dbs[lMin]) lMin--;
+    while (rMin < Nang - 2 && dbs[rMin + 1] <= dbs[rMin]) rMin++;
+    let worstDb = -35, worstIdx = -1;
+    for (let i = 0; i < Nang; i++) {
+      if (i < lMin || i > rMin) {
+        if (dbs[i] > worstDb) { worstDb = dbs[i]; worstIdx = i; }
+      }
+    }
+
+    bwEl.textContent = bw + '°';
+    slEl.textContent = worstIdx < 0 || worstDb <= -34.5 ? 'None in view' : worstDb.toFixed(1) + ' dB at ' + degs[worstIdx].toFixed(0) + '°';
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // --- LEFT: 200x200 mm PCB front view with axes & source direction indicator ---
+    const cx = 128, cy = 152, boxS = 176;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('A. Front view (y–z plane)', 28, 22);
+
+    ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+    ctx.fillRect(cx - boxS / 2, cy - boxS / 2, boxS, boxS);
+    ctx.strokeRect(cx - boxS / 2, cy - boxS / 2, boxS, boxS);
+
+    // Subtle y/z axes
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - boxS / 2, cy); ctx.lineTo(cx + boxS / 2, cy);
+    ctx.moveTo(cx, cy - boxS / 2); ctx.lineTo(cx, cy + boxS / 2);
+    ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText('+y', cx + boxS / 2 + 4, cy + 4);
+    ctx.fillText('+z', cx + 5, cy - boxS / 2 + 13);
+
+    // 200 mm dimension at bottom
+    ctx.fillStyle = '#4b586e'; ctx.font = '11px monospace';
+    ctx.fillText('200 mm', cx - 22, cy + boxS / 2 + 16);
+
+    // Source horizontal bearing marker above board
+    const srcMarkX = cx + Math.sin((srcDeg * Math.PI) / 180) * (boxS / 2);
+    ctx.fillStyle = '#c95218';
+    ctx.beginPath();
+    ctx.moveTo(srcMarkX, cy - boxS / 2 - 2);
+    ctx.lineTo(srcMarkX - 5, cy - boxS / 2 - 11);
+    ctx.lineTo(srcMarkX + 5, cy - boxS / 2 - 11);
+    ctx.closePath(); ctx.fill();
+    ctx.font = '600 10.5px monospace';
+    ctx.fillText('θ₀=' + srcDeg + '°', Math.max(24, Math.min(185, srcMarkX - 18)), cy - boxS / 2 - 15);
+
+    // Centre lens hole
+    const holeR = (ECHO.holeMm / ECHO.boardMm) * (boxS / 2);
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(cx, cy, holeR, 0, Math.PI * 2); ctx.fill();
+
+    // Mics
+    const scale = boxS / (ECHO.boardMm / 1000);
+    ctx.fillStyle = '#1a5ca3';
+    mics.forEach(m => {
+      ctx.beginPath();
+      ctx.arc(cx + m.y * scale, cy - m.z * scale, layout === '2mic' ? 5.5 : 3.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // --- RIGHT: Array response curve ---
+    const px = 290, py = 42, pw = W - px - 22, ph = H - 88;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('B. Normalized response 20 log₁₀|A(θ)| along horizontal cut', px, 22);
+
+    // Grid & axis labels
+    ctx.strokeStyle = '#e5ebf3'; ctx.lineWidth = 1;
+    [0, -10, -20, -30].forEach(db => {
+      const y = py + ((0 - db) / 35) * ph;
+      ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace';
+      ctx.fillText(db + ' dB', px - 42, y + 4);
+    });
+    [-60, -40, -20, 0, 20, 40, 60].forEach(ang => {
+      const x = px + ((ang + 60) / 120) * pw;
+      ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x, py + ph); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace';
+      ctx.fillText(ang + '°', x - 12, py + ph + 16);
+    });
+    ctx.fillStyle = '#4b586e'; ctx.font = '11px sans-serif';
+    ctx.fillText('Steering angle θ (degrees from normal)', px + pw / 2 - 98, py + ph + 34);
+
+    // -3 dB threshold dashed line
+    const y3 = py + (3 / 35) * ph;
+    ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px, y3); ctx.lineTo(px + pw, y3); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText('-3 dB', px + pw - 34, y3 - 4);
+
+    // True source line
+    const sx = px + ((srcDeg + 60) / 120) * pw;
+    ctx.strokeStyle = '#147a52'; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(sx, py); ctx.lineTo(sx, py + ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#147a52'; ctx.font = '600 10.5px monospace';
+    ctx.fillText('θ₀', sx + 4, py + 12);
+
+    // Curve
+    ctx.beginPath();
+    for (let i = 0; i < Nang; i++) {
+      const x = px + (i / (Nang - 1)) * pw;
+      const y = py + ((0 - dbs[i]) / 35) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = layout === 'rings' ? '#1a5ca3' : '#c95218';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Mark worst unwanted peak directly on the curve
+    if (worstIdx >= 0 && worstDb > -34) {
+      const wx = px + (worstIdx / (Nang - 1)) * pw;
+      const wy = py + ((0 - worstDb) / 35) * ph;
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath(); ctx.arc(wx, wy, 4.5, 0, Math.PI * 2); ctx.fill();
+      const label = (worstDb > -2 ? 'Grating lobe: ' : 'Worst peak: ') + worstDb.toFixed(1) + ' dB';
+      const lx = wx > px + pw - 140 ? wx - 132 : wx + 8;
+      ctx.font = '700 11px sans-serif';
+      ctx.fillText(label, lx, Math.max(py + 14, wy - 6));
+    }
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    layout = b.dataset.val;
+    draw();
+  }));
+  fSlider.addEventListener('input', draw);
+  aSlider.addEventListener('input', draw);
+  draw();
+})();
+
+/* =========================================================================
+   WIDGET 3: CHIRP PULSE COMPRESSION (EXPLICIT TIME & RANGE AXES)
+   ========================================================================= */
+(function initWidget3() {
+  const canvas = document.getElementById('w3-canvas');
+  const ctx = canvas.getContext('2d');
+  const dSlider = document.getElementById('w3-dist');
+  const nSlider = document.getElementById('w3-noise');
+  const dVal = document.getElementById('w3-dist-val');
+  const nVal = document.getElementById('w3-noise-val');
+  const tEl = document.getElementById('w3-time');
+  const btns = document.querySelectorAll('#w3-mode-btns button');
+
+  let mode = 'chirp';
+  const N = 640;
+  const noiseArr = new Float32Array(N);
+  let seed = 1337;
+  for (let i = 0; i < N; i++) {
+    seed = (seed * 16807) % 2147483647;
+    const u1 = seed / 2147483647;
+    seed = (seed * 16807) % 2147483647;
+    const u2 = seed / 2147483647;
+    noiseArr[i] = Math.sqrt(-2 * Math.log(Math.max(u1, 1e-6))) * Math.cos(2 * Math.PI * u2);
+  }
+
+  function draw() {
+    const distM = parseFloat(dSlider.value);
+    const noisePct = parseFloat(nSlider.value);
+    dVal.textContent = distM.toFixed(1) + ' m';
+    nVal.textContent = noisePct + '%';
+
+    const tEchoMs = ((2 * distM) / ECHO.c) * 1000;
+    tEl.textContent = tEchoMs.toFixed(1) + ' ms';
+
+    const tMaxMs = 20.4; // 3.5 m round-trip
+    const dtMs = tMaxMs / N;
+    const raw = new Float32Array(N);
+    const noiseAmp = (noisePct / 100) * 0.44;
+    const echoAmp = 0.22;
+    const pulseDurMs = mode === 'chirp' ? 3.0 : 0.17;
+
+    const directDurMs = mode === 'chirp' ? 3.65 : 0.8;
+    for (let i = 0; i < N; i++) {
+      const t = i * dtMs;
+      let s = noiseArr[i] * noiseAmp;
+      if (t < directDurMs) {
+        const env = Math.sin((t / directDurMs) * Math.PI);
+        s += 0.92 * env * Math.sin(2 * Math.PI * (0.8 + 0.7 * t) * t);
+      }
+      const te = t - tEchoMs;
+      if (te >= 0 && te <= pulseDurMs) {
+        if (mode === 'chirp') {
+          s += echoAmp * Math.sin(2 * Math.PI * (0.8 * te + 0.85 * te * te));
+        } else {
+          s += echoAmp * Math.sin((te / pulseDurMs) * Math.PI);
+        }
+      }
+      raw[i] = s;
+    }
+
+    const mf = new Float32Array(N);
+    const gainFactor = mode === 'chirp' ? 4.24 : 1.0; // sqrt(18)
+    for (let i = 0; i < N; i++) {
+      const t = i * dtMs;
+      if (t < 3.9) { mf[i] = 0; continue; }
+      const dMs = t - tEchoMs;
+      const wMs = 0.17;
+      const x = Math.PI * (dMs / wMs);
+      const sinc = Math.abs(x) < 1e-4 ? 1 : Math.abs(Math.sin(x) / x);
+      const sigPeak = (mode === 'chirp' ? 0.94 : 0.24) * sinc;
+      const nFloor = Math.abs(noiseArr[(i * 3) % N]) * (noiseAmp / gainFactor) * 0.85;
+      mf[i] = Math.min(1.02, sigPeak + nFloor);
+    }
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 52, padR = 18, pw = W - padL - padR;
+    const gateX = padL + (3.9 / tMaxMs) * pw;
+
+    // --- PANEL A: Raw signal vs time (ms) ---
+    const y1 = 26, h1 = 104, mid1 = y1 + h1 / 2;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('A. Raw microphone signal x(t)', padL, 16);
+
+    ctx.fillStyle = '#fef2f2';
+    ctx.fillRect(padL, y1, gateX - padL, h1);
+    ctx.strokeStyle = '#b91c1c'; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(gateX, y1); ctx.lineTo(gateX, y1 + h1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b91c1c'; ctx.font = '600 10.5px sans-serif';
+    ctx.fillText('Direct blast', padL + 6, y1 + 14);
+    ctx.fillText('gate (3.9 ms)', padL + 6, y1 + 27);
+
+    // Y labels
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText('+1', padL - 24, y1 + 10);
+    ctx.fillText(' 0', padL - 24, mid1 + 4);
+    ctx.fillText('-1', padL - 24, y1 + h1 - 2);
+
+    // Time ticks (0..20 ms)
+    ctx.strokeStyle = '#e5ebf3';
+    for (let ms = 0; ms <= 20; ms += 5) {
+      const x = padL + (ms / tMaxMs) * pw;
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1 + h1); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+      ctx.fillText(ms + ' ms', x - 12, y1 + h1 + 14);
+    }
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.moveTo(padL, mid1); ctx.lineTo(padL + pw, mid1); ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = padL + (i / (N - 1)) * pw;
+      const y = mid1 - Math.max(-1, Math.min(1, raw[i])) * (h1 * 0.44);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.25; ctx.stroke();
+
+    // Highlight echo window
+    const ex = padL + (tEchoMs / tMaxMs) * pw;
+    const ew = Math.max(5, (pulseDurMs / tMaxMs) * pw);
+    ctx.strokeStyle = '#c95218'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(ex, y1 + 8, ew, h1 - 16);
+    ctx.fillStyle = '#c95218'; ctx.font = '600 10.5px sans-serif';
+    ctx.fillText('Echo window', Math.min(ex, W - 90), y1 + 20);
+
+    // --- PANEL B: Matched filter output vs distance (m) ---
+    const y2 = 176, h2 = 104;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('B. Matched-filter envelope |y_mf(r)| (normalized)', padL, 166);
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(padL, y2, gateX - padL, h2);
+    ctx.strokeStyle = '#b91c1c'; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(gateX, y2); ctx.lineTo(gateX, y2 + h2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Y labels
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText('1.0', padL - 28, y2 + 10);
+    ctx.fillText('0.5', padL - 28, y2 + h2 / 2 + 4);
+    ctx.fillText('0.0', padL - 28, y2 + h2);
+
+    // Range ticks (0.5 m .. 3.5 m)
+    ctx.strokeStyle = '#e5ebf3';
+    for (let d = 0.5; d <= 3.5; d += 0.5) {
+      const tM = ((2 * d) / ECHO.c) * 1000;
+      const x = padL + (tM / tMaxMs) * pw;
+      ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x, y2 + h2); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+      ctx.fillText(d.toFixed(1) + 'm', x - 12, y2 + h2 + 15);
+    }
+    ctx.fillStyle = '#4b586e'; ctx.font = '11px sans-serif';
+    ctx.fillText('Range r = c·t / 2 (metres)', padL + pw / 2 - 68, y2 + h2 + 31);
+
+    ctx.beginPath();
+    ctx.moveTo(padL, y2 + h2);
+    for (let i = 0; i < N; i++) {
+      const x = padL + (i / (N - 1)) * pw;
+      const y = y2 + h2 - mf[i] * (h2 - 8);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(padL + pw, y2 + h2);
+    ctx.closePath();
+    ctx.fillStyle = mode === 'chirp' ? 'rgba(201, 82, 24, 0.22)' : 'rgba(100, 116, 139, 0.22)';
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = padL + (i / (N - 1)) * pw;
+      const y = y2 + h2 - mf[i] * (h2 - 8);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = mode === 'chirp' ? '#c95218' : '#475569';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#147a52'; ctx.font = '700 11px sans-serif';
+    ctx.fillText('Peak at ' + distM.toFixed(1) + ' m', Math.min(ex + 6, W - 102), y2 + 18);
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('active-amber'));
+    b.classList.add('active-amber');
+    mode = b.dataset.val;
+    draw();
+  }));
+  dSlider.addEventListener('input', draw);
+  nSlider.addEventListener('input', draw);
+  draw();
+})();
+
+/* =========================================================================
+   WIDGET 4: 1-BIT PDM TO SMOOTH PCM (WITH AXES & REFERENCE OVERLAY)
+   ========================================================================= */
+(function initWidget4() {
+  const canvas = document.getElementById('w4-canvas');
+  const ctx = canvas.getContext('2d');
+  const fSlider = document.getElementById('w4-freq');
+  const aSlider = document.getElementById('w4-amp');
+  const fVal = document.getElementById('w4-freq-val');
+  const aVal = document.getElementById('w4-amp-val');
+  const hiEl = document.getElementById('w4-hi');
+  const loEl = document.getElementById('w4-lo');
+
+  function draw() {
+    const cycles = parseFloat(fSlider.value);
+    const amp = parseFloat(aSlider.value) / 100;
+    fVal.textContent = cycles.toFixed(1);
+    aVal.textContent = amp.toFixed(2);
+    hiEl.textContent = Math.round(((1 + amp) / 2) * 100) + '% ones';
+    loEl.textContent = Math.round(((1 - amp) / 2) * 100) + '% ones';
+
+    const N = 220;
+    const analog = new Float32Array(N);
+    const pdm = new Int8Array(N);
+    let err = 0;
+    for (let i = 0; i < N; i++) {
+      const s = amp * Math.sin((2 * Math.PI * cycles * i) / N);
+      analog[i] = s;
+      const bit = (s + err) >= 0 ? 1 : -1;
+      pdm[i] = bit;
+      err = (s + err) - bit;
+    }
+
+    const win = 11;
+    function boxcar(arr) {
+      const out = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        let sum = 0, cnt = 0;
+        for (let k = -Math.floor(win / 2); k <= Math.floor(win / 2); k++) {
+          const j = i + k;
+          if (j >= 0 && j < N) { sum += arr[j]; cnt++; }
+        }
+        out[i] = sum / cnt;
+      }
+      return out;
+    }
+    const pcm = boxcar(boxcar(pdm));
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 42, padR = 18, pw = W - padL - padR;
+
+    // 1. Original pressure wave
+    const y1 = 50, r1 = 26;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('1. Continuous acoustic pressure p(t)', padL, 16);
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText('+1', padL - 24, y1 - r1 + 4);
+    ctx.fillText(' 0', padL - 24, y1 + 4);
+    ctx.fillText('-1', padL - 24, y1 + r1 + 4);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(padL, y1); ctx.lineTo(padL + pw, y1); ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = padL + (i / (N - 1)) * pw;
+      const y = y1 - analog[i] * r1;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#1a5ca3'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // 2. 1-bit PDM stream
+    const y2Top = 112, h2 = 44;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('2. 1-bit Sigma-Delta PDM bitstream (3.072 MHz)', padL, 102);
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText(' 1', padL - 24, y2Top + 10);
+    ctx.fillText(' 0', padL - 24, y2Top + h2);
+    const stepW = pw / N;
+    for (let i = 0; i < N; i++) {
+      const x = padL + i * stepW;
+      if (pdm[i] > 0) {
+        ctx.fillStyle = '#c95218';
+        ctx.fillRect(x, y2Top, Math.max(1.5, stepW - 0.6), h2);
+      } else {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(x, y2Top + h2 - 4, Math.max(1.5, stepW - 0.6), 4);
+      }
+    }
+
+    // 3. Recovered PCM + dashed original
+    const y3 = 232, r3 = 28;
+    ctx.fillStyle = '#4b586e'; ctx.font = '600 12px sans-serif';
+    ctx.fillText('3. Decimated low-pass PCM (green) and original wave (dashed blue)', padL, 192);
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px monospace';
+    ctx.fillText('+1', padL - 24, y3 - r3 + 4);
+    ctx.fillText(' 0', padL - 24, y3 + 4);
+    ctx.fillText('-1', padL - 24, y3 + r3 + 4);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(padL, y3); ctx.lineTo(padL + pw, y3); ctx.stroke();
+
+    // Dashed original reference
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = padL + (i / (N - 1)) * pw;
+      const y = y3 - analog[i] * r3;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#99c1eb'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Recovered PCM
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = padL + (i / (N - 1)) * pw;
+      const y = y3 - pcm[i] * r3;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#147a52'; ctx.lineWidth = 2.4; ctx.stroke();
+  }
+
+  fSlider.addEventListener('input', draw);
+  aSlider.addEventListener('input', draw);
+  draw();
+})();
+
+/* =========================================================================
+   WIDGET 5: ZYBO Z7-20 ARCHITECTURE EXPLORER
+   ========================================================================= */
+(function initWidget5() {
+  const btns = document.querySelectorAll('#w5-mode-btns button');
+  const detail = document.getElementById('w5-detail');
+  const dspEl = document.getElementById('w5-dsp');
+  const dspBar = document.getElementById('w5-dsp-bar');
+  const gmacEl = document.getElementById('w5-gmac');
+  const gmacBar = document.getElementById('w5-gmac-bar');
+  const latEl = document.getElementById('w5-lat');
+  const latBar = document.getElementById('w5-lat-bar');
+
+  let mode = 'passive';
+  let selectedBlock = 'bf';
+
+  const info = {
+    passive: {
+      dsp: '≈ 43%', dspW: 43,
+      gmac: '≈ 9.2 GMAC/s', gmacW: 78,
+      lat: '≈ 77 ms', latW: 77,
+      prep: ['64-Channel FFT', '100 ms frames', '1,801 bins', '2 to 20 kHz'],
+      bf: ['Beamformer', '≈ 1,000 directions', 'Phase recurrence', '9.2 GMAC/s'],
+      blocks: {
+        pdm: '<strong>64-Channel PDM Capture and Decimation:</strong> Latches 32 double-data-rate lines on one 3.072 MHz clock. A fifth-order CIC filter (decimation by 16, adders only) followed by a 73-tap symmetric linear-phase FIR filter (decimation by 4) produces 64 channels of 16-bit 48 kHz PCM audio using only 3 of 220 DSP slices, with a uniform 0.200 ms group delay.',
+        prep: '<strong>64-Channel FFT (Passive):</strong> Transforms each 100 ms (4,800-sample) window into 1,801 complex frequency bins spanning 2 to 20 kHz so fractional time delays become exact phase multiplications.',
+        bf: '<strong>Frequency-Domain Beamformer (Passive):</strong> Evaluates approximately 1,000 steering directions across 1,801 bins using an on-the-fly phase recurrence E<sub>k+1</sub> = E<sub>k</sub>·ΔE (approximately 9.2 GMAC/s, 43% of DSP slices, and 43 ms per map).',
+        ddr: '<strong>Shared DDR3 Main Memory (DMA):</strong> Direct memory-transfer channels stream finished 2D power maps from the FPGA fabric into shared 1 GiB DDR3 memory without interrupting the ARM processor.',
+        arm: '<strong>ARM Cortex-A9 (Video Overlay and Control):</strong> Captures 720p30 frames from the camera, maps acoustic directions to camera pixels via the 2 m calibration lookup table, blends the colour heat map onto video, and manages system controls.',
+        hdmi: '<strong>HDMI 720p30 Output:</strong> Drives live acoustic video at 30 frames per second with approximately 77 ms total end-to-end latency from acoustic arrival to display.'
+      }
+    },
+    active: {
+      dsp: '≈ 13%', dspW: 13,
+      gmac: '≈ 2.8 GMAC/s', gmacW: 24,
+      lat: '≈ 86 ms', latW: 86,
+      prep: ['Matched Filter', '14 to 20 kHz chirp', 'Baseband (4×)', '192 kHz envelope'],
+      bf: ['3D Beamformer', '1.05M voxels', 'Phase restoration', '2.8 GMAC/s'],
+      blocks: {
+        pdm: '<strong>64-Channel PDM Capture and Decimation:</strong> Identical 64-channel decimation front end converting 3.072 MHz PDM to 48 kHz PCM (3 DSP slices). Samples before 3.9 ms (delay-compensated) are gated out to suppress the direct tweeter wave.',
+        prep: '<strong>Matched Filter and Baseband Envelope (Active):</strong> Multiplies each microphone FFT by the conjugate chirp spectrum S*(f), shifts positive frequencies by −17 kHz to baseband, and zero-pads by a factor of 4 to produce a smooth 192 kHz complex envelope.',
+        bf: '<strong>3D Time-Domain Beamformer (Active):</strong> Linearly interpolates each microphone 192 kHz envelope at the exact two-leg echo time t<sub>m</sub>(q), restores the 17 kHz carrier phase, and sums all 64 microphones across approximately 1.05 million 3D voxels (2.8 GMAC/s, 13% of DSP slices, and 26 ms per map).',
+        ddr: '<strong>Shared DDR3 Main Memory (DMA):</strong> Direct memory-transfer channels transfer the finished 3D echo volume from the FPGA fabric to shared DDR3 memory at 5 maps per second for ARM rendering.',
+        arm: '<strong>ARM Cortex-A9 (Video Overlay and Control):</strong> Projects or range-slices the 3D echo map onto calibrated 720p30 video, switches the tweeter amplifier on and off around each 3 ms chirp, and manages system controls.',
+        hdmi: '<strong>HDMI 720p30 Output:</strong> Displays live echo-strength and range overlay at 5 acoustic updates per second on 30 frames-per-second video, with approximately 86 ms total latency.'
+      }
+    }
+  };
+
+  function render() {
+    const cfg = info[mode];
+    dspEl.textContent = cfg.dsp;
+    dspBar.style.width = cfg.dspW + '%';
+    dspBar.style.background = mode === 'passive' ? '#1a5ca3' : '#c95218';
+    gmacEl.textContent = cfg.gmac;
+    gmacBar.style.width = cfg.gmacW + '%';
+    gmacBar.style.background = mode === 'passive' ? '#1a5ca3' : '#c95218';
+    latEl.textContent = cfg.lat;
+    latBar.style.width = cfg.latW + '%';
+    latBar.style.background = '#147a52';
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('t-prep-' + (i + 1)).textContent = cfg.prep[i];
+      document.getElementById('t-bf-' + (i + 1)).textContent = cfg.bf[i];
+    }
+
+    document.querySelectorAll('#w5-svg .svg-clickable rect').forEach(r => {
+      const isSel = r.id === 'b-' + selectedBlock;
+      r.setAttribute('stroke-width', isSel ? '3.4' : '1.8');
+    });
+    if (selectedBlock && cfg.blocks[selectedBlock]) {
+      detail.innerHTML = cfg.blocks[selectedBlock];
+    }
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('active', 'active-amber'));
+    mode = b.dataset.val;
+    b.classList.add(mode === 'passive' ? 'active' : 'active-amber');
+    render();
+  }));
+
+  document.querySelectorAll('#w5-svg .svg-clickable').forEach(g => {
+    g.addEventListener('click', () => {
+      selectedBlock = g.dataset.block;
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

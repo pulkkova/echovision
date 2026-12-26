@@ -1,0 +1,217 @@
+design,requirement,worst,pass
+grid_sep_o1,"A6 direction error, 0.8 and 3 m",0.215722729275904,1
+grid_sep_o1,"A6 distance error (cm), 0.8 and 3 m",0.118187814547388,1
+grid_sep_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.725001459631756,1
+grid_sep_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+grid_sep_o1,"A7 echo pairs: largest distance error (cm)",0.194000112258008,1
+grid_sep_o1,"A7 echo pairs: smallest dip",13.2081477956257,1
+grid_sep_o1,"A8 echo above the noise floor, noise 20 dB below the echo",50.1426464415504,1
+grid_sep_o1,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-8.71805900629658,1
+grid_sep_o1,"Side peak in distance (A5 limit)",-11.9277480017993,1
+grid_sep_o1,"Spreads, Step 2 size: direction error",0.163285890523574,1
+grid_sep_o1,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+grid_sep_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+grid_sep_o1,"S2 time per map (s), the same for every design",0.0259344198700735,1
+grid_sep_o1,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+grid_sep_o1,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",56.6567965965562,
+grid_sep_o1,"Reported: 4 m direction error",0.0949174326794405,
+grid_sep_o1,"Reported: 4 m distance error (cm)",0.0436946837807817,
+grid_sep_o1,"Reported: tilted panel, echo above the noise floor (smallest)",28.0204697491076,
+grid_rc_o1,"A6 direction error, 0.8 and 3 m",0.217378812654263,1
+grid_rc_o1,"A6 distance error (cm), 0.8 and 3 m",0.118187814547399,1
+grid_rc_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.721264432571226,1
+grid_rc_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+grid_rc_o1,"A7 echo pairs: largest distance error (cm)",0.261164515547241,1
+grid_rc_o1,"A7 echo pairs: smallest dip",13.1470884891805,1
+grid_rc_o1,"A8 echo above the noise floor, noise 20 dB below the echo",50.4277393024177,1
+grid_rc_o1,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-10.943884676268,1
+grid_rc_o1,"Side peak in distance (A5 limit)",-11.9682834241424,1
+grid_rc_o1,"Spreads, Step 2 size: direction error",0.135242856136417,1
+grid_rc_o1,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+grid_rc_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+grid_rc_o1,"S2 time per map (s), the same for every design",0.0259344198700735,1
+grid_rc_o1,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+grid_rc_o1,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",56.9249589491261,
+grid_rc_o1,"Reported: 4 m direction error",0.0527801862438631,
+grid_rc_o1,"Reported: 4 m distance error (cm)",0.0436946837807817,
+grid_rc_o1,"Reported: tilted panel, echo above the noise floor (smallest)",28.394077384948,
+rings_o1,"A6 direction error, 0.8 and 3 m",0.245374812276523,1
+rings_o1,"A6 distance error (cm), 0.8 and 3 m",0.118187814547399,1
+rings_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.725186416322451,1
+rings_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+rings_o1,"A7 echo pairs: largest distance error (cm)",0.261164515547241,1
+rings_o1,"A7 echo pairs: smallest dip",13.1356884936527,1
+rings_o1,"A8 echo above the noise floor, noise 20 dB below the echo",50.4640254758083,1
+rings_o1,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-15.8369567318367,1
+rings_o1,"Side peak in distance (A5 limit)",-11.9658371570709,1
+rings_o1,"Spreads, Step 2 size: direction error",0.157516833286292,1
+rings_o1,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+rings_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+rings_o1,"S2 time per map (s), the same for every design",0.0259344198700735,1
+rings_o1,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+rings_o1,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",56.948567090119,
+rings_o1,"Reported: 4 m direction error",0.0644296521530009,
+rings_o1,"Reported: 4 m distance error (cm)",0.0436946837807817,
+rings_o1,"Reported: tilted panel, echo above the noise floor (smallest)",28.3659003724983,
+spiral1_o1,"A6 direction error, 0.8 and 3 m",0.41805840770383,1
+spiral1_o1,"A6 distance error (cm), 0.8 and 3 m",0.118187814547399,1
+spiral1_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.775272470921172,1
+spiral1_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+spiral1_o1,"A7 echo pairs: largest distance error (cm)",0.194000112258008,1
+spiral1_o1,"A7 echo pairs: smallest dip",13.1730433446773,1
+spiral1_o1,"A8 echo above the noise floor, noise 20 dB below the echo",49.8540845537464,1
+spiral1_o1,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-11.8341031124808,1
+spiral1_o1,"Side peak in distance (A5 limit)",-11.9520410274703,1
+spiral1_o1,"Spreads, Step 2 size: direction error",0.184726030906771,1
+spiral1_o1,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+spiral1_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiral1_o1,"S2 time per map (s), the same for every design",0.0259344198700735,1
+spiral1_o1,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+spiral1_o1,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",56.3448883258206,
+spiral1_o1,"Reported: 4 m direction error",0.1000312318064,
+spiral1_o1,"Reported: 4 m distance error (cm)",0.0436946837807817,
+spiral1_o1,"Reported: tilted panel, echo above the noise floor (smallest)",27.7163245999487,
+spiralN_o1,"A6 direction error, 0.8 and 3 m",0.217209725585268,1
+spiralN_o1,"A6 distance error (cm), 0.8 and 3 m",0.118187814547388,1
+spiralN_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.726057998709674,1
+spiralN_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+spiralN_o1,"A7 echo pairs: largest distance error (cm)",0.194000112258008,1
+spiralN_o1,"A7 echo pairs: smallest dip",13.2156297705467,1
+spiralN_o1,"A8 echo above the noise floor, noise 20 dB below the echo",49.3372188204003,1
+spiralN_o1,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-10.3562832606077,1
+spiralN_o1,"Side peak in distance (A5 limit)",-11.9399508809342,1
+spiralN_o1,"Spreads, Step 2 size: direction error",0.0789852325045766,1
+spiralN_o1,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+spiralN_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiralN_o1,"S2 time per map (s), the same for every design",0.0259344198700735,1
+spiralN_o1,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+spiralN_o1,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",55.8423341111397,
+spiralN_o1,"Reported: 4 m direction error",0.0844715560043446,
+spiralN_o1,"Reported: 4 m distance error (cm)",0.0436946837807817,
+spiralN_o1,"Reported: tilted panel, echo above the noise floor (smallest)",27.2020919092799,
+sunflower_o1,"A6 direction error, 0.8 and 3 m",0.201624074663133,1
+sunflower_o1,"A6 distance error (cm), 0.8 and 3 m",0.118187814547399,1
+sunflower_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.73146158619331,1
+sunflower_o1,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+sunflower_o1,"A7 echo pairs: largest distance error (cm)",0.194000112258008,1
+sunflower_o1,"A7 echo pairs: smallest dip",13.2204920246697,1
+sunflower_o1,"A8 echo above the noise floor, noise 20 dB below the echo",49.8869377318294,1
+sunflower_o1,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-13.2182885067467,1
+sunflower_o1,"Side peak in distance (A5 limit)",-11.9498048763762,1
+sunflower_o1,"Spreads, Step 2 size: direction error",0.136862920911799,1
+sunflower_o1,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+sunflower_o1,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+sunflower_o1,"S2 time per map (s), the same for every design",0.0259344198700735,1
+sunflower_o1,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+sunflower_o1,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",56.386919661176,
+sunflower_o1,"Reported: 4 m direction error",0.0597840911853855,
+sunflower_o1,"Reported: 4 m distance error (cm)",0.0436946837807817,
+sunflower_o1,"Reported: tilted panel, echo above the noise floor (smallest)",27.7804737213195,
+grid_sep_o2,"A6 direction error, 0.8 and 3 m",0.210526578341956,1
+grid_sep_o2,"A6 distance error (cm), 0.8 and 3 m",0.100447594966047,1
+grid_sep_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.726158724031051,1
+grid_sep_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+grid_sep_o2,"A7 echo pairs: largest distance error (cm)",0.118187814547399,1
+grid_sep_o2,"A7 echo pairs: smallest dip",13.1779840928732,1
+grid_sep_o2,"A8 echo above the noise floor, noise 20 dB below the echo",49.3834367186908,1
+grid_sep_o2,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-7.07475615898258,1
+grid_sep_o2,"Side peak in distance (A5 limit)",-11.3046333523596,1
+grid_sep_o2,"Spreads, Step 2 size: direction error",0.169916914061702,1
+grid_sep_o2,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+grid_sep_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",4,1
+grid_sep_o2,"S2 time per map (s), the same for every design",0.0259344198700735,1
+grid_sep_o2,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+grid_sep_o2,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",60.5254406719832,
+grid_sep_o2,"Reported: 4 m direction error",0.0900311702553748,
+grid_sep_o2,"Reported: 4 m distance error (cm)",0.0436946837807817,
+grid_sep_o2,"Reported: tilted panel, echo above the noise floor (smallest)",30.6166023229733,
+grid_rc_o2,"A6 direction error, 0.8 and 3 m",0.217047476196454,1
+grid_rc_o2,"A6 distance error (cm), 0.8 and 3 m",0.100447594966047,1
+grid_rc_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.720012656071491,1
+grid_rc_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+grid_rc_o2,"A7 echo pairs: largest distance error (cm)",0.118187814547399,1
+grid_rc_o2,"A7 echo pairs: smallest dip",13.1881763654508,1
+grid_rc_o2,"A8 echo above the noise floor, noise 20 dB below the echo",49.2316152739266,1
+grid_rc_o2,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-11.7516963017393,1
+grid_rc_o2,"Side peak in distance (A5 limit)",-11.3104913665135,1
+grid_rc_o2,"Spreads, Step 2 size: direction error",0.143064246586345,1
+grid_rc_o2,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+grid_rc_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+grid_rc_o2,"S2 time per map (s), the same for every design",0.0259344198700735,1
+grid_rc_o2,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+grid_rc_o2,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",60.3744199358294,
+grid_rc_o2,"Reported: 4 m direction error",0.0685985023260375,
+grid_rc_o2,"Reported: 4 m distance error (cm)",0.0436946837807817,
+grid_rc_o2,"Reported: tilted panel, echo above the noise floor (smallest)",30.4765501585865,
+rings_o2,"A6 direction error, 0.8 and 3 m",0.2318428821593,1
+rings_o2,"A6 distance error (cm), 0.8 and 3 m",0.102452653429086,1
+rings_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.710470841365603,1
+rings_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+rings_o2,"A7 echo pairs: largest distance error (cm)",0.182851133301842,1
+rings_o2,"A7 echo pairs: smallest dip",13.2045424813995,1
+rings_o2,"A8 echo above the noise floor, noise 20 dB below the echo",49.3271751042564,1
+rings_o2,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-16.6463812182351,1
+rings_o2,"Side peak in distance (A5 limit)",-11.3164148009773,1
+rings_o2,"Spreads, Step 2 size: direction error",0.207139645366385,1
+rings_o2,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+rings_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+rings_o2,"S2 time per map (s), the same for every design",0.0259344198700735,1
+rings_o2,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+rings_o2,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",60.469283687929,
+rings_o2,"Reported: 4 m direction error",0.0629980408235823,
+rings_o2,"Reported: 4 m distance error (cm)",0.0436946837807817,
+rings_o2,"Reported: tilted panel, echo above the noise floor (smallest)",30.5660907539873,
+spiral1_o2,"A6 direction error, 0.8 and 3 m",0.439708589454146,1
+spiral1_o2,"A6 distance error (cm), 0.8 and 3 m",0.100447594966047,1
+spiral1_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.842068139180801,1
+spiral1_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+spiral1_o2,"A7 echo pairs: largest distance error (cm)",0.182851133301842,1
+spiral1_o2,"A7 echo pairs: smallest dip",13.1458787711488,1
+spiral1_o2,"A8 echo above the noise floor, noise 20 dB below the echo",49.7398288785888,1
+spiral1_o2,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-15.4622375521383,1
+spiral1_o2,"Side peak in distance (A5 limit)",-11.3110672545324,1
+spiral1_o2,"Spreads, Step 2 size: direction error",0.178960291983391,1
+spiral1_o2,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+spiral1_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiral1_o2,"S2 time per map (s), the same for every design",0.0259344198700735,1
+spiral1_o2,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+spiral1_o2,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",60.862130554479,
+spiral1_o2,"Reported: 4 m direction error",0.0935871420669764,
+spiral1_o2,"Reported: 4 m distance error (cm)",0.0436946837807817,
+spiral1_o2,"Reported: tilted panel, echo above the noise floor (smallest)",30.9703866677238,
+spiralN_o2,"A6 direction error, 0.8 and 3 m",0.222094684119893,1
+spiralN_o2,"A6 distance error (cm), 0.8 and 3 m",0.100447594966047,1
+spiralN_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.720036966345198,1
+spiralN_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+spiralN_o2,"A7 echo pairs: largest distance error (cm)",0.118187814547399,1
+spiralN_o2,"A7 echo pairs: smallest dip",13.1804787323885,1
+spiralN_o2,"A8 echo above the noise floor, noise 20 dB below the echo",49.2395744649414,1
+spiralN_o2,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-14.5359692116367,1
+spiralN_o2,"Side peak in distance (A5 limit)",-11.2876850153571,1
+spiralN_o2,"Spreads, Step 2 size: direction error",0.192661821001023,1
+spiralN_o2,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+spiralN_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+spiralN_o2,"S2 time per map (s), the same for every design",0.0259344198700735,1
+spiralN_o2,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+spiralN_o2,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",60.378412337506,
+spiralN_o2,"Reported: 4 m direction error",0.0703225962907516,
+spiralN_o2,"Reported: 4 m distance error (cm)",0.0436946837807817,
+spiralN_o2,"Reported: tilted panel, echo above the noise floor (smallest)",30.4700033980145,
+sunflower_o2,"A6 direction error, 0.8 and 3 m",0.206835023059125,1
+sunflower_o2,"A6 distance error (cm), 0.8 and 3 m",0.102452653429064,1
+sunflower_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: direction error",0.733578928458775,1
+sunflower_o2,"A6 with the true speed of sound, 18-25 C and 20-80 % humidity: distance error (cm)",3.95825710393303,1
+sunflower_o2,"A7 echo pairs: largest distance error (cm)",0.182851133301842,1
+sunflower_o2,"A7 echo pairs: smallest dip",13.182182406112,1
+sunflower_o2,"A8 echo above the noise floor, noise 20 dB below the echo",50.7153598698115,1
+sunflower_o2,"Unwanted peak in the angle map (A5 per frequency: met in Step 4)",-14.4513899498605,1
+sunflower_o2,"Side peak in distance (A5 limit)",-11.3039448860297,1
+sunflower_o2,"Spreads, Step 2 size: direction error",0.153258383642881,1
+sunflower_o2,"Spreads, Step 2 size: distance error (cm)",0.0582571039330571,1
+sunflower_o2,"Spreads: largest size meeting every limit (times the Step 2 size, up to 16 tried)",8,1
+sunflower_o2,"S2 time per map (s), the same for every design",0.0259344198700735,1
+sunflower_o2,"S2 delay from the chirp to the display (s)",0.0856405564435709,1
+sunflower_o2,"Reported: echo above the noise floor with self-noise, 0.8 and 3 m (smallest)",61.8511953483582,
+sunflower_o2,"Reported: 4 m direction error",0.0709491317234993,
+sunflower_o2,"Reported: 4 m distance error (cm)",0.0436946837807817,
+sunflower_o2,"Reported: tilted panel, echo above the noise floor (smallest)",31.9587094508987,

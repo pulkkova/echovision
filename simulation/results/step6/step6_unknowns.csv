@@ -1,0 +1,7 @@
+unknown,measured_in
+"ringing of the transmitter after the chirp, within the 0.5 ms between the device's cut and the nearest echo (Step 2, 2F)",Phase 5: direct sound recorded with the transmitter mounted
+"direct sound after the device's cut, including the PDM filters (0.2 ms delay, 0.4 ms long)",Phase 5: direct sound recorded
+"echoes of real reflectors: shape, edges, surface",Phase 5: known reflectors
+"fixed delay of the amplifier and the PDM filters",Phase 3 (filters) and Phase 5 (amplifier): measured once and subtracted
+"microphone rise of up to 3.5 dB near 19 kHz (left out, as in Step 2)",Phase 5: range width and side peaks measured
+"transmitter mounting position (simulated at its drawn centre)",Phase 5: position measured

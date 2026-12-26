@@ -1,0 +1,6 @@
+error_source,uncal_0_5m_pct,uncal_2m_pct,uncal_5m_pct,cal_0_5m_pct,cal_2m_pct,cal_5m_pct
+lens off the board centre,0.078,0.02,0.008,0.059,0,0.012
+lens behind the front face,1.016,0.255,0.102,0.76,0,0.153
+focal length tolerance,2.868,2.868,2.868,0,0,0
+lens axis tilt,1.324,1.324,1.324,0,0,0
+all together (sum of the worst cases),5.286,4.467,4.302,0.819,0,0.165

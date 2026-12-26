@@ -1,0 +1,2 @@
+angle_step_deg,directions,distance_step_cm,distances,cells,multiply_adds_per_s,arm_usable_per_s,fpga_per_s,fpga_share_needed,verdict,time_per_map_s,delay_s,meets_S2
+1.3021928463313,2275,0.692078964537157,463,1053325,2766161073.83486,889333333.333333,21331968000,0.129672099350367,the FPGA must help,0.0259344198700735,0.0856405564435709,1

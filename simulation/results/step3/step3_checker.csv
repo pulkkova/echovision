@@ -1,0 +1,43 @@
+test,rotation_deg,should_be_allowed,allowed_by_checker
+two microphones side by side,0,1,1
+two microphones end to end,0,1,1
+two microphones side by side,0,0,0
+two microphones end to end,0,0,0
+two microphones side by side,45,1,1
+two microphones end to end,45,1,1
+two microphones side by side,45,0,0
+two microphones end to end,45,0,0
+two microphones side by side,90,1,1
+two microphones end to end,90,1,1
+two microphones side by side,90,0,0
+two microphones end to end,90,0,0
+two microphones side by side,180,1,1
+two microphones end to end,180,1,1
+two microphones side by side,180,0,0
+two microphones end to end,180,0,0
+two microphones at right angles,0,1,1
+two microphones at right angles,0,0,0
+microphone at the lens hole,0,1,1
+microphone at the lens hole,0,0,0
+microphone at the lens hole,90,1,1
+microphone at the lens hole,90,0,0
+microphone at the lens hole,180,1,1
+microphone at the lens hole,180,0,0
+microphone at the lens hole,270,1,1
+microphone at the lens hole,270,0,0
+microphone at the board edge,0,1,1
+microphone at the board edge,0,0,0
+microphone at the board edge,90,1,1
+microphone at the board edge,90,0,0
+microphone at the board edge,180,1,1
+microphone at the board edge,180,0,0
+microphone at the board edge,45,1,1
+microphone at the board edge,45,0,0
+microphone at a screw,0,1,1
+microphone at a screw,0,0,0
+microphone at a screw,90,1,1
+microphone at a screw,90,0,0
+microphone at a screw,180,1,1
+microphone at a screw,180,0,0
+microphone at a screw,270,1,1
+microphone at a screw,270,0,0

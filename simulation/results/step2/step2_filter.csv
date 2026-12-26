@@ -1,0 +1,11 @@
+item,value
+stages,"running sums of order 5 (CIC), /16 to 192 kHz; 73-tap filter (FIR), /4 to 48 kHz"
+gain error 0-20 kHz,"0.091 dB (limit 0.1 dB)"
+worst rejection of folding sound,"70.7 dB (limit 70 dB)"
+rejection above 96 kHz,"88.7 dB (the microphone's own noise rises with frequency)"
+rejection at 37 kHz (microphone resonance),"95.6 dB"
+phase,"linear: every frequency delayed equally"
+delay,"0.200 ms, the same for all microphones"
+number widths,"first stage 22 bits (its sums may overflow and wrap around; the result is still exact), coefficients 18 bits, running sum 47 bits"
+integer check,"largest difference from exact arithmetic 0.50 output steps over 0.10 s of two tones; full-scale input (all +1, then all -1): first stage exact, output equal to the exact result limited to -32768 to 32767 (a full-scale step overshoots the range by 8 %), no wrap"
+FPGA cost,"224 million multiplications/s: 3 of 220 multiplier blocks at 98.3 MHz; 103 kbit of memory of 5040"
